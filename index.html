@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mini Dota 2 - Un Solo Archivo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  #game-container {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    cursor: crosshair;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* HUD Inferior estilo MOBA */
+  #hud {
+    height: 115px;
+    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+    border-top: 2px solid #30363d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    gap: 15px;
+    z-index: 10;
+  }
+  .stats-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 210px;
+  }
+  .hero-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 14px;
+    color: #58a6ff;
+  }
+  .bar-wrap {
+    width: 100%;
+    height: 18px;
+    background: #21262d;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #30363d;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.1s;
+  }
+  #hp-bar { background: linear-gradient(90deg, #238636, #3fb950); width: 100%; }
+  #mp-bar { background: linear-gradient(90deg, #1f6feb, #58a6ff); width: 100%; }
+  .bar-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #000;
+  }
+  /* Habilidades */
+  .skills-panel {
+    display: flex;
+    gap: 10px;
+  }
+  .skill-btn {
+    width: 68px;
+    height: 68px;
+    background: #21262d;
+    border: 2px solid #484f58;
+    border-radius: 8px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s, border-color 0.2s;
+  }
+  .skill-btn:hover { border-color: #58a6ff; }
+  .skill-btn:active { transform: scale(0.95); }
+  .skill-key {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #8b949e;
+  }
+  .skill-mana {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 10px;
+    color: #58a6ff;
+  }
+  .skill-icon { font-size: 24px; }
+  .skill-cd {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    border-radius: 6px;
+  }
+  /* Tienda y Oro */
+  .shop-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gold-box {
+    background: #21262d;
+    border: 1px solid #d29922;
+    color: #e3b341;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+    text-align: center;
+  }
+  .item-btn {
+    background: #161b22;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .item-btn:hover { border-color: #e3b341; background: #21262d; }
+  .item-cost { color: #e3b341; font-weight: bold; font-size: 11px; }
+
+  /* Top Info & Overlay */
+  #top-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid #30363d;
+    padding: 6px 18px;
+    border-radius: 20px;
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: none;
+  }
+  .radiant-txt { color: #3fb950; }
+  .dire-txt { color: #f85149; }
+
+  #controls-hint {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(13, 17, 23, 0.75);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #8b949e;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  #end-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    z-index: 50;
+  }
+  #end-title { font-size: 48px; font-weight: 900; letter-spacing: 2px; }
+  #restart-btn {
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #restart-btn:hover { background: #2ea043; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+  <div id="top-bar">
+    <span class="radiant-txt">RADIANT: <span id="rad-kills">0</span></span>
+    <span id="timer">00:00</span>
+    <span class="dire-txt">DIRE: <span id="dire-kills">0</span></span>
+  </div>
+  <div id="controls-hint">
+    <b>Controles:</b><br>
+    • Clic Izq / Der: Mover o Atacar objetivo<br>
+    • <b>Q</b>: Bola de Fuego (Daño en área hacia cursor)<br>
+    • <b>W</b>: Escudo Arcano (+Armadura y velocidad)<br>
+    • <b>E</b>: Destello / Blink hacia el cursor<br>
+    • <b>R</b>: Ultimate - Rayo Celestial (Gran daño)<br>
+    • <b>Espacio</b>: Centrar cámara en tu héroe
+  </div>
+  <div id="end-screen">
+    <div id="end-title">VICTORIA RADIANT</div>
+    <button id="restart-btn" onclick="location.reload()">Jugar de Nuevo</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="stats-panel">
+    <div class="hero-header">
+      <span>HÉROE (Nvl <span id="lvl-txt">1</span>)</span>
+      <span id="atk-txt">⚔️ 45 | 🛡️ 2</span>
+    </div>
+    <div class="bar-wrap">
+      <div id="hp-bar" class="bar-fill"></div>
+      <div id="hp-text" class="bar-text">600 / 600</div>
+    </div>
+    <div class="bar-wrap">
+      <div id="mp-bar" class="bar-fill"></div>
+      <div id="mp-text" class="bar-text">300 / 300</div>
+    </div>
+  </div>
+
+  <div class="skills-panel">
+    <div class="skill-btn" onclick="castSkill('Q')" title="Bola de Fuego (Q)">
+      <span class="skill-key">Q</span>
+      <span class="skill-icon">🔥</span>
+      <span class="skill-mana">60</span>
+      <div id="cd-Q" class="skill-cd"></div>
+    </div>
+    <div class="skill-btn" onclick="castSkill('W')" title="Escudo Arcano (W)">
+      <span class="skill-key">W</span>
+      <span class="skill-icon">🛡️</span>
+      <span class="skill-mana">50</span>
+      <div id="cd-W" class="skill-cd"></div>
+    </div>
+    <div class="skill-btn" onclick="castSkill('E')" title="Blink / Destello (E)">
+      <span class="skill-key">E</span>
+      <span class="skill-icon">⚡</span>
+      <span class="skill-mana">40</span>
+      <div id="cd-E" class="skill-cd"></div>
+    </div>
+    <div class="skill-btn" onclick="castSkill('R')" title="Ultimate: Rayo Celestial (R)">
+      <span class="skill-key">R</span>
+      <span class="skill-icon">☄️</span>
+      <span class="skill-mana">120</span>
+      <div id="cd-R" class="skill-cd"></div>
+    </div>
+  </div>
+
+  <div class="shop-panel">
+    <div class="gold-box">🪙 <span id="gold-txt">600</span></div>
+    <button class="item-btn" onclick="buyItem('boots')">
+      <span>👢 Botas (+Vel)</span>
+      <span class="item-cost">300g</span>
+    </button>
+    <button class="item-btn" onclick="buyItem('sword')">
+      <span>🗡️ Espada (+25 Atk)</span>
+      <span class="item-cost">450g</span>
+    </button>
+    <button class="item-btn" onclick="buyItem('heart')">
+      <span>❤️ Corazón (+250 HP)</span>
+      <span class="item-cost">500g</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Tamaño del mapa estilo Dota (cuadrado grande)
+const MAP_SIZE = 2600;
+let width, height;
+
+function resize() {
+  width = canvas.width = canvas.parentElement.clientWidth;
+  height = canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Estado global del juego
+const state = {
+  time: 0,
+  waveTimer: 0,
+  radKills: 0,
+  direKills: 0,
+  gameOver: false,
+  camera: { x: 0, y: 0 },
+  mouse: { x: 0, y: 0, worldX: 0, worldY: 0 },
+  entities: [],
+  projectiles: [],
+  effects: [],
+  floatingTexts: []
+};
+
+// Rutas de los 3 carriles (Top, Mid, Bot)
+const LANES = {
+  top: [
+    { x: 250, y: MAP_SIZE - 250 },
+    { x: 250, y: 250 },
+    { x: MAP_SIZE - 250, y: 250 }
+  ],
+  mid: [
+    { x: 250, y: MAP_SIZE - 250 },
+    { x: MAP_SIZE / 2, y: MAP_SIZE / 2 },
+    { x: MAP_SIZE - 250, y: 250 }
+  ],
+  bot: [
+    { x: 250, y: MAP_SIZE - 250 },
+    { x: MAP_SIZE - 250, y: MAP_SIZE - 250 },
+    { x: MAP_SIZE - 250, y: 250 }
+  ]
+};
+
+// Utilidades matemáticas
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+
+function addFloatingText(x, y, text, color) {
+  state.floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function addEffect(x, y, radius, color, duration = 0.4) {
+  state.effects.push({ x, y, radius, color, life: duration, maxLife: duration });
+}
+
+// Clase base para Unidades (Héroes, Creeps, Torres, Ancestros)
+class Entity {
+  constructor(opts) {
+    this.id = Math.random().toString(36).substr(2, 9);
+    this.team = opts.team; // 'radiant' o 'dire'
+    this.type = opts.type; // 'hero', 'creep', 'tower', 'ancient'
+    this.isPlayer = opts.isPlayer || false;
+    this.x = opts.x;
+    this.y = opts.y;
+    this.radius = opts.radius || 18;
+    this.maxHp = opts.maxHp || 500;
+    this.hp = this.maxHp;
+    this.maxMp = opts.maxMp || 0;
+    this.mp = this.maxMp;
+    this.atk = opts.atk || 25;
+    this.armor = opts.armor || 1;
+    this.speed = opts.speed || 0;
+    this.range = opts.range || 130;
+    this.atkSpeed = opts.atkSpeed || 1.0; // ataques por segundo
+    this.atkCooldown = 0;
+    this.target = null;
+    this.moveTarget = null;
+    this.waypoints = opts.waypoints ? [...opts.waypoints] : [];
+    this.goldValue = opts.goldValue || 40;
+    this.xpValue = opts.xpValue || 50;
+    this.dead = false;
+    this.respawnTimer = 0;
+    this.shieldTimer = 0;
+
+    // Progresión de Héroe
+    this.level = 1;
+    this.xp = 0;
+    this.gold = 600;
+    this.skills = {
+      Q: { cd: 0, maxCd: 5, mana: 60 },
+      W: { cd: 0, maxCd: 10, mana: 50 },
+      E: { cd: 0, maxCd: 8, mana: 40 },
+      R: { cd: 0, maxCd: 22, mana: 120 }
+    };
+  }
+
+  takeDamage(amount, attacker) {
+    if (this.dead) return;
+    const totalArmor = this.armor + (this.shieldTimer > 0 ? 8 : 0);
+    const reduction = totalArmor / (totalArmor + 15);
+    const finalDmg = Math.max(1, Math.round(amount * (1 - reduction)));
+    this.hp -= finalDmg;
+    addFloatingText(this.x, this.y - this.radius, `-${finalDmg}`, this.team === 'radiant' ? '#ff7b72' : '#ffa657');
+
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.die(attacker);
+    }
+  }
+
+  die(killer) {
+    this.dead = true;
+    addEffect(this.x, this.y, this.radius * 2, this.team === 'radiant' ? '#3fb950' : '#f85149', 0.6);
+
+    if (killer && killer.team !== this.team) {
+      // Dar oro y experiencia al héroe cercano o asesino
+      state.entities.forEach(e => {
+        if (e.type === 'hero' && e.team === killer.team && !e.dead) {
+          if (e === killer || dist(e, this) < 650) {
+            e.gainXp(this.xpValue);
+            if (e === killer || this.type === 'hero' || this.type === 'tower') {
+              e.gold += this.goldValue;
+              if (e.isPlayer) addFloatingText(this.x, this.y - 30, `+${this.goldValue}g`, '#e3b341');
+            }
+          }
+        }
+      });
+    }
+
+    if (this.type === 'hero') {
+      if (this.team === 'radiant') state.direKills++;
+      else state.radKills++;
+      this.respawnTimer = 5 + this.level * 1.5;
+    } else if (this.type === 'ancient') {
+      state.gameOver = true;
+      const endScreen = document.getElementById('end-screen');
+      const endTitle = document.getElementById('end-title');
+      endScreen.style.display = 'flex';
+      if (this.team === 'dire') {
+        endTitle.textContent = '¡VICTORIA RADIANT!';
+        endTitle.style.color = '#3fb950';
+      } else {
+        endTitle.textContent = 'DERROTA - VICTORIA DIRE';
+        endTitle.style.color = '#f85149';
+      }
+    }
+  }
+
+  gainXp(amount) {
+    this.xp += amount;
+    const needed = this.level * 150;
+    if (this.xp >= needed) {
+      this.xp -= needed;
+      this.level++;
+      this.maxHp += 90;
+      this.hp = Math.min(this.maxHp, this.hp + 90);
+      this.maxMp += 45;
+      this.mp = Math.min(this.maxMp, this.mp + 45);
+      this.atk += 8;
+      this.armor += 1;
+      addFloatingText(this.x, this.y - 45, `¡NIVEL ${this.level}!`, '#58a6ff');
+    }
+  }
+
+  update(dt) {
+    // Manejo de reaparición de héroes
+    if (this.dead) {
+      if (this.type === 'hero') {
+        this.respawnTimer -= dt;
+        if (this.respawnTimer <= 0) {
+          this.dead = false;
+          this.hp = this.maxHp;
+          this.mp = this.maxMp;
+          this.x = this.team === 'radiant' ? 180 : MAP_SIZE - 180;
+          this.y = this.team === 'radiant' ? MAP_SIZE - 180 : 180;
+          this.target = null;
+          this.moveTarget = null;
+          if (this.isPlayer) centerCamera();
+        }
+      }
+      return;
+    }
+
+    // Regeneración en fuente y pasiva
+    const fountain = this.team === 'radiant' ? { x: 180, y: MAP_SIZE - 180 } : { x: MAP_SIZE - 180, y: 180 };
+    if (this.type === 'hero') {
+      if (dist(this, fountain) < 220) {
+        this.hp = Math.min(this.maxHp, this.hp + 80 * dt);
+        this.mp = Math.min(this.maxMp, this.mp + 60 * dt);
+      } else {
+        this.hp = Math.min(this.maxHp, this.hp + 3 * dt);
+        this.mp = Math.min(this.maxMp, this.mp + 4 * dt);
+      }
+      // Enfriamiento de habilidades
+      for (let k in this.skills) {
+        if (this.skills[k].cd > 0) this.skills[k].cd = Math.max(0, this.skills[k].cd - dt);
+      }
+      if (this.shieldTimer > 0) this.shieldTimer -= dt;
+    }
+
+    if (this.atkCooldown > 0) this.atkCooldown -= dt;
+
+    // IA para Creeps, Torres y Héroe Enemigo
+    if (!this.isPlayer) {
+      this.runAI(dt);
+    }
+
+    // Validar objetivo actual
+    if (this.target && (this.target.dead || dist(this, this.target) > 900)) {
+      this.target = null;
+    }
+
+    // Lógica de ataque o movimiento hacia objetivo
+    if (this.target) {
+      const d = dist(this, this.target);
+      if (d <= this.range + this.target.radius) {
+        // Atacar
+        if (this.atkCooldown <= 0) {
+          this.performAttack(this.target);
+          this.atkCooldown = 1 / this.atkSpeed;
+        }
+      } else if (this.speed > 0) {
+        this.moveTowards(this.target.x, this.target.y, dt);
+      }
+    } else if (this.moveTarget && this.speed > 0) {
+      if (dist(this, this.moveTarget) > 6) {
+        this.moveTowards(this.moveTarget.x, this.moveTarget.y, dt);
+      } else {
+        this.moveTarget = null;
+      }
+    }
+  }
+
+  runAI(dt) {
+    // Buscar enemigo más cercano en rango de agresión
+    const aggroRange = this.type === 'tower' ? this.range : 420;
+    let closest = null;
+    let minDist = aggroRange;
+
+    for (const e of state.entities) {
+      if (!e.dead && e.team !== this.team) {
+        const d = dist(this, e);
+        if (d < minDist) {
+          minDist = d;
+          closest = e;
+        }
+      }
+    }
+
+    // IA específica del Héroe Enemigo (Dire)
+    if (this.type === 'hero') {
+      // Si tiene poca vida, huir a su fuente
+      if (this.hp < this.maxHp * 0.3) {
+        this.target = null;
+        this.moveTarget = { x: MAP_SIZE - 180, y: 180 };
+        return;
+      }
+      // Usar habilidad Q si hay un enemigo cerca
+      if (closest && minDist < 450 && this.skills.Q.cd <= 0 && this.mp >= 60) {
+        this.mp -= 60;
+        this.skills.Q.cd = this.skills.Q.maxCd;
+        spawnProjectile(this, closest.x, closest.y, 140, '#f85149', 14, true);
+      }
+      if (closest) {
+        this.target = closest;
+      } else {
+        // Patrullar carril medio
+        this.moveTarget = { x: MAP_SIZE / 2 + 120, y: MAP_SIZE / 2 - 120 };
+      }
+      return;
+    }
+
+    // Torres y Creeps
+    if (closest) {
+      this.target = closest;
+    } else if (this.type === 'creep' && this.waypoints.length > 0) {
+      const wp = this.waypoints[0];
+      if (dist(this, wp) < 40) {
+        this.waypoints.shift();
+      } else {
+        this.moveTarget = wp;
+      }
+    }
+  }
+
+  moveTowards(tx, ty, dt) {
+    const a = Math.atan2(ty - this.y, tx - this.x);
+    const currentSpeed = this.speed * (this.shieldTimer > 0 ? 1.25 : 1);
+    this.x += Math.cos(a) * currentSpeed * dt;
+    this.y += Math.sin(a) * currentSpeed * dt;
+    this.x = Math.max(40, Math.min(MAP_SIZE - 40, this.x));
+    this.y = Math.max(40, Math.min(MAP_SIZE - 40, this.y));
+  }
+
+  performAttack(target) {
+    const color = this.team === 'radiant' ? '#58a6ff' : '#ff7b72';
+    spawnProjectile(this, target.x, target.y, this.atk, color, this.type === 'tower' ? 9 : 6, false, target);
+  }
+
+  draw() {
+    if (this.dead) return;
+
+    ctx.save();
+    // Rango de torre sutil
+    if (this.type === 'tower') {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.range, 0, Math.PI * 2);
+      ctx.strokeStyle = this.team === 'radiant' ? 'rgba(63, 185, 80, 0.15)' : 'rgba(248, 81, 73, 0.15)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Escudo activo
+    if (this.shieldTimer > 0) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius + 7, 0, Math.PI * 2);
+      ctx.strokeStyle = '#58a6ff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Cuerpo de la entidad
+    ctx.beginPath();
+    if (this.type === 'tower' || this.type === 'ancient') {
+      ctx.rect(this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
+    } else {
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    }
+
+    if (this.isPlayer) {
+      ctx.fillStyle = '#2f81f7';
+    } else if (this.team === 'radiant') {
+      ctx.fillStyle = this.type === 'ancient' ? '#2ea043' : '#3fb950';
+    } else {
+      ctx.fillStyle = this.type === 'ancient' ? '#da3633' : '#f85149';
+    }
+    ctx.fill();
+
+    ctx.lineWidth = this.isPlayer ? 3 : 2;
+    ctx.strokeStyle = this.isPlayer ? '#ffffff' : '#0d1117';
+    ctx.stroke();
+
+    // Barra de vida sobre la unidad
+    const barW = this.radius * 2.4;
+    const barH = this.type === 'hero' || this.type === 'ancient' ? 7 : 5;
+    const bx = this.x - barW / 2;
+    const by = this.y - this.radius - 14;
+
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+    ctx.fillStyle = this.team === 'radiant' ? '#3fb950' : '#f85149';
+    ctx.fillRect(bx, by, barW * (this.hp / this.maxHp), barH);
+
+    if (this.type === 'hero') {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Nvl ${this.level}`, this.x, by - 4);
+    }
+    ctx.restore();
+  }
+}
+
+// Proyectiles
+function spawnProjectile(owner, tx, ty, damage, color, radius = 6, isSkillshot = false, lockedTarget = null) {
+  const a = Math.atan2(ty - owner.y, tx - owner.x);
+  state.projectiles.push({
+    owner,
+    team: owner.team,
+    x: owner.x,
+    y: owner.y,
+    vx: Math.cos(a) * 650,
+    vy: Math.sin(a) * 650,
+    damage,
+    color,
+    radius,
+    isSkillshot,
+    lockedTarget,
+    life: 1.2
+  });
+}
+
+// Inicializar Mapa, Torres, Ancestros y Héroes
+let player;
+function initGame() {
+  // Ancestros
+  state.entities.push(new Entity({
+    team: 'radiant', type: 'ancient', x: 240, y: MAP_SIZE - 240,
+    radius: 42, maxHp: 3000, atk: 90, range: 300, armor: 10, goldValue: 500
+  }));
+  state.entities.push(new Entity({
+    team: 'dire', type: 'ancient', x: MAP_SIZE - 240, y: 240,
+    radius: 42, maxHp: 3000, atk: 90, range: 300, armor: 10, goldValue: 500
+  }));
+
+  // Torres en los 3 carriles
+  const towerPositions = [
+    // Radiant (Bottom-Left)
+    { team: 'radiant', x: 250, y: 1500 },
+    { team: 'radiant', x: 950, y: MAP_SIZE - 950 },
+    { team: 'radiant', x: 1100, y: MAP_SIZE - 250 },
+    // Dire (Top-Right)
+    { team: 'dire', x: 1500, y: 250 },
+    { team: 'dire', x: MAP_SIZE - 950, y: 950 },
+    { team: 'dire', x: MAP_SIZE - 250, y: 1100 }
+  ];
+
+  towerPositions.forEach(t => {
+    state.entities.push(new Entity({
+      team: t.team, type: 'tower', x: t.x, y: t.y,
+      radius: 26, maxHp: 1300, atk: 75, armor: 6, range: 320, atkSpeed: 1.1, goldValue: 200, xpValue: 180
+    }));
+  });
+
+  // Héroe del Jugador (Radiant)
+  player = new Entity({
+    team: 'radiant', type: 'hero', isPlayer: true,
+    x: 340, y: MAP_SIZE - 340, radius: 20,
+    maxHp: 600, maxMp: 300, atk: 48, armor: 2, speed: 250, range: 260, atkSpeed: 1.15, goldValue: 250, xpValue: 220
+  });
+  state.entities.push(player);
+
+  // Héroe Enemigo IA (Dire)
+  state.entities.push(new Entity({
+    team: 'dire', type: 'hero', isPlayer: false,
+    x: MAP_SIZE - 340, y: 340, radius: 20,
+    maxHp: 620, maxMp: 300, atk: 46, armor: 2, speed: 235, range: 260, atkSpeed: 1.1, goldValue: 250, xpValue: 220
+  }));
+
+  centerCamera();
+  spawnCreepWave();
+}
+
+function spawnCreepWave() {
+  ['top', 'mid', 'bot'].forEach(laneName => {
+    const radWaypoints = [...LANES[laneName]];
+    const direWaypoints = [...LANES[laneName]].reverse();
+
+    for (let i = 0; i < 3; i++) {
+      // Creeps Radiant
+      state.entities.push(new Entity({
+        team: 'radiant', type: 'creep',
+        x: 320 + i * 25, y: MAP_SIZE - 320 - i * 25,
+        radius: 12, maxHp: 260, atk: 18, armor: 1, speed: 145, range: 90,
+        waypoints: [...radWaypoints], goldValue: 42, xpValue: 45
+      }));
+      // Creeps Dire
+      state.entities.push(new Entity({
+        team: 'dire', type: 'creep',
+        x: MAP_SIZE - 320 - i * 25, y: 320 + i * 25,
+        radius: 12, maxHp: 260, atk: 18, armor: 1, speed: 145, range: 90,
+        waypoints: [...direWaypoints], goldValue: 42, xpValue: 45
+      }));
+    }
+  });
+}
+
+function centerCamera() {
+  state.camera.x = Math.max(0, Math.min(MAP_SIZE - width, player.x - width / 2));
+  state.camera.y = Math.max(0, Math.min(MAP_SIZE - height, player.y - height / 2));
+}
+
+// Habilidades del Jugador
+function castSkill(key) {
+  if (player.dead || state.gameOver) return;
+  const s = player.skills[key];
+  if (s.cd > 0 || player.mp < s.mana) {
+    addFloatingText(player.x, player.y - 30, s.cd > 0 ? 'En enfriamiento' : 'Sin maná', '#8b949e');
+    return;
+  }
+
+  player.mp -= s.mana;
+  s.cd = s.maxCd;
+
+  const wx = state.mouse.worldX;
+  const wy = state.mouse.worldY;
+
+  if (key === 'Q') {
+    // Bola de Fuego
+    spawnProjectile(player, wx, wy, 140 + player.level * 25, '#ff7b72', 14, true);
+  } else if (key === 'W') {
+    // Escudo Arcano
+    player.shieldTimer = 4.5;
+    addEffect(player.x, player.y, 45, '#58a6ff', 0.5);
+    addFloatingText(player.x, player.y - 35, '+Armadura & Vel', '#58a6ff');
+  } else if (key === 'E') {
+    // Blink / Destello
+    const a = Math.atan2(wy - player.y, wx - player.x);
+    const d = Math.min(420, Math.hypot(wx - player.x, wy - player.y));
+    addEffect(player.x, player.y, 30, '#a371f7', 0.3);
+    player.x = Math.max(50, Math.min(MAP_SIZE - 50, player.x + Math.cos(a) * d));
+    player.y = Math.max(50, Math.min(MAP_SIZE - 50, player.y + Math.sin(a) * d));
+    player.moveTarget = null;
+    addEffect(player.x, player.y, 35, '#a371f7', 0.4);
+  } else if (key === 'R') {
+    // Ultimate: Rayo Celestial en área
+    addEffect(wx, wy, 130, '#e3b341', 0.6);
+    const dmg = 280 + player.level * 50;
+    state.entities.forEach(e => {
+      if (!e.dead && e.team !== player.team && Math.hypot(e.x - wx, e.y - wy) <= 130 + e.radius) {
+        e.takeDamage(dmg, player);
+      }
+    });
+  }
+}
+
+// Tienda de ítems
+function buyItem(type) {
+  if (player.dead) return;
+  if (type === 'boots' && player.gold >= 300) {
+    player.gold -= 300;
+    player.speed += 45;
+    addFloatingText(player.x, player.y - 35, '+Velocidad', '#e3b341');
+  } else if (type === 'sword' && player.gold >= 450) {
+    player.gold -= 450;
+    player.atk += 25;
+    addFloatingText(player.x, player.y - 35, '+25 Ataque', '#e3b341');
+  } else if (type === 'heart' && player.gold >= 500) {
+    player.gold -= 500;
+    player.maxHp += 250;
+    player.hp += 250;
+    addFloatingText(player.x, player.y - 35, '+250 Vida', '#e3b341');
+  }
+}
+
+// Eventos de ratón y teclado
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  state.mouse.x = e.clientX - rect.left;
+  state.mouse.y = e.clientY - rect.top;
+  state.mouse.worldX = state.mouse.x + state.camera.x;
+  state.mouse.worldY = state.mouse.y + state.camera.y;
+});
+
+function handleOrder(e) {
+  e.preventDefault();
+  if (player.dead || state.gameOver) return;
+  const wx = state.mouse.worldX;
+  const wy = state.mouse.worldY;
+
+  // Verificar si hizo clic sobre un enemigo
+  let clickedEnemy = null;
+  for (const ent of state.entities) {
+    if (!ent.dead && ent.team !== player.team && Math.hypot(ent.x - wx, ent.y - wy) <= ent.radius + 12) {
+      clickedEnemy = ent;
+      break;
+    }
+  }
+
+  if (clickedEnemy) {
+    player.target = clickedEnemy;
+    player.moveTarget = null;
+    addEffect(clickedEnemy.x, clickedEnemy.y, clickedEnemy.radius + 8, '#f85149', 0.25);
+  } else {
+    player.target = null;
+    player.moveTarget = { x: wx, y: wy };
+    addEffect(wx, wy, 14, '#3fb950', 0.25);
+  }
+}
+
+canvas.addEventListener('mousedown', handleOrder);
+canvas.addEventListener('contextmenu', handleOrder);
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toUpperCase();
+  if (['Q', 'W', 'E', 'R'].includes(k)) castSkill(k);
+  if (e.code === 'Space') {
+    e.preventDefault();
+    centerCamera();
+  }
+});
+
+// Dibujar el terreno del mapa (carriles, río, bases)
+function drawMap() {
+  ctx.fillStyle = '#131920';
+  ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+
+  // Caminos de los 3 carriles
+  ctx.strokeStyle = '#232c37';
+  ctx.lineWidth = 150;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  Object.values(LANES).forEach(pts => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+  });
+
+  // Río central diagonal
+  ctx.strokeStyle = '#15324b';
+  ctx.lineWidth = 110;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(MAP_SIZE, MAP_SIZE);
+  ctx.stroke();
+
+  // Fuentes de regeneración
+  ctx.fillStyle = 'rgba(63, 185, 80, 0.15)';
+  ctx.beginPath();
+  ctx.arc(180, MAP_SIZE - 180, 210, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(248, 81, 73, 0.15)';
+  ctx.beginPath();
+  ctx.arc(MAP_SIZE - 180, 180, 210, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Minimapa en la esquina inferior derecha del canvas
+function drawMinimap() {
+  const mmSize = 165;
+  const mx = width - mmSize - 15;
+  const my = height - mmSize - 15;
+  const scale = mmSize / MAP_SIZE;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(13, 17, 23, 0.9)';
+  ctx.strokeStyle = '#30363d';
+  ctx.lineWidth = 2;
+  ctx.fillRect(mx, my, mmSize, mmSize);
+  ctx.strokeRect(mx, my, mmSize, mmSize);
+
+  // Río en minimapa
+  ctx.strokeStyle = '#1f6feb';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(mx, my);
+  ctx.lineTo(mx + mmSize, my + mmSize);
+  ctx.stroke();
+
+  // Unidades en minimapa
+  state.entities.forEach(e => {
+    if (e.dead) return;
+    ctx.fillStyle = e.isPlayer ? '#ffffff' : (e.team === 'radiant' ? '#3fb950' : '#f85149');
+    const r = e.type === 'hero' || e.type === 'ancient' ? 4.5 : (e.type === 'tower' ? 3.5 : 2);
+    ctx.beginPath();
+    ctx.arc(mx + e.x * scale, my + e.y * scale, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Rectángulo de cámara
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(
+    mx + state.camera.x * scale,
+    my + state.camera.y * scale,
+    width * scale,
+    height * scale
+  );
+  ctx.restore();
+}
+
+// Actualizar HUD HTML
+function updateHUD() {
+  document.getElementById('lvl-txt').textContent = player.level;
+  document.getElementById('atk-txt').textContent = `⚔️ ${player.atk} | 🛡️ ${player.armor + (player.shieldTimer > 0 ? 8 : 0)}`;
+  document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+  document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+  document.getElementById('mp-bar').style.width = `${(player.mp / player.maxMp) * 100}%`;
+  document.getElementById('mp-text').textContent = `${Math.ceil(player.mp)} / ${player.maxMp}`;
+  document.getElementById('gold-txt').textContent = Math.floor(player.gold);
+  document.getElementById('rad-kills').textContent = state.radKills;
+  document.getElementById('dire-kills').textContent = state.direKills;
+
+  const mins = String(Math.floor(state.time / 60)).padStart(2, '0');
+  const secs = String(Math.floor(state.time % 60)).padStart(2, '0');
+  document.getElementById('timer').textContent = `${mins}:${secs}`;
+
+  ['Q', 'W', 'E', 'R'].forEach(k => {
+    const cdEl = document.getElementById(`cd-${k}`);
+    const cd = player.skills[k].cd;
+    if (cd > 0) {
+      cdEl.style.display = 'flex';
+      cdEl.textContent = cd.toFixed(1);
+    } else {
+      cdEl.style.display = 'none';
+    }
+  });
+}
+
+// Bucle Principal (Game Loop)
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (!state.gameOver) {
+    state.time += dt;
+    state.waveTimer += dt;
+    player.gold += 2.5 * dt; // Oro pasivo como en Dota
+
+    if (state.waveTimer >= 22) {
+      state.waveTimer = 0;
+      spawnCreepWave();
+    }
+
+    // Cámara suave siguiendo borde de pantalla o teclas
+    const edge = 35;
+    const camSpeed = 650 * dt;
+    if (state.mouse.x < edge) state.camera.x -= camSpeed;
+    if (state.mouse.x > width - edge) state.camera.x += camSpeed;
+    if (state.mouse.y < edge) state.camera.y -= camSpeed;
+    if (state.mouse.y > height - edge) state.camera.y += camSpeed;
+    state.camera.x = Math.max(0, Math.min(MAP_SIZE - width, state.camera.x));
+    state.camera.y = Math.max(0, Math.min(MAP_SIZE - height, state.camera.y));
+    state.mouse.worldX = state.mouse.x + state.camera.x;
+    state.mouse.worldY = state.mouse.y + state.camera.y;
+
+    // Actualizar entidades
+    state.entities.forEach(e => e.update(dt));
+    state.entities = state.entities.filter(e => !e.dead || e.type === 'hero');
+
+    // Actualizar proyectiles
+    state.projectiles.forEach(p => {
+      p.life -= dt;
+      if (p.lockedTarget && !p.lockedTarget.dead) {
+        const a = Math.atan2(p.lockedTarget.y - p.y, p.lockedTarget.x - p.x);
+        p.vx = Math.cos(a) * 650;
+        p.vy = Math.sin(a) * 650;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      // Colisión
+      for (const e of state.entities) {
+        if (!e.dead && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
+          if (p.isSkillshot) {
+            // Daño en área de Bola de Fuego
+            addEffect(p.x, p.y, 85, p.color, 0.35);
+            state.entities.forEach(aoeTarget => {
+              if (!aoeTarget.dead && aoeTarget.team !== p.team && Math.hypot(aoeTarget.x - p.x, aoeTarget.y - p.y) <= 85) {
+                aoeTarget.takeDamage(p.damage, p.owner);
+              }
+            });
+          } else {
+            e.takeDamage(p.damage, p.owner);
+          }
+          p.life = 0;
+          break;
+        }
+      }
+    });
+    state.projectiles = state.projectiles.filter(p => p.life > 0);
+
+    // Efectos y textos flotantes
+    state.effects.forEach(ef => ef.life -= dt);
+    state.effects = state.effects.filter(ef => ef.life > 0);
+    state.floatingTexts.forEach(ft => { ft.y -= 28 * dt; ft.life -= dt; });
+    state.floatingTexts = state.floatingTexts.filter(ft => ft.life > 0);
+  }
+
+  // Renderizado
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(-state.camera.x, -state.camera.y);
+
+  drawMap();
+  state.entities.forEach(e => e.draw());
+
+  state.projectiles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  });
+
+  state.effects.forEach(ef => {
+    ctx.beginPath();
+    ctx.arc(ef.x, ef.y, ef.radius * (1 - ef.life / ef.maxLife * 0.3), 0, Math.PI * 2);
+    ctx.strokeStyle = ef.color;
+    ctx.globalAlpha = ef.life / ef.maxLife;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  state.floatingTexts.forEach(ft => {
+    ctx.fillStyle = ft.color;
+    ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.globalAlpha = 1;
+  });
+
+  ctx.restore();
+  drawMinimap();
+  updateHUD();
+
+  requestAnimationFrame(loop);
+}
+
+initGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
