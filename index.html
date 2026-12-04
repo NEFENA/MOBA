@@ -560,16 +560,17 @@
          * Convierte un número entero del 0 al 100 a su escritura en español.
          */
         function numberToSpanishText(num) {
-            if (num === 0) return 'cero';
-            if (num === 100) return 'cien';
+            const n = Number(num);
+            if (n === 0) return 'cero';
+            if (n === 100) return 'cien';
 
             const unidades = [
                 '', 'uno', 'dos', 'tres', 'cuatro', 'cinco',
                 'seis', 'siete', 'ocho', 'nueve'
             ];
 
-            if (num >= 1 && num <= 9) {
-                return unidades[num];
+            if (n >= 1 && n <= 9) {
+                return unidades[n];
             }
 
             const especiales = {
@@ -595,8 +596,8 @@
                 29: 'veintinueve'
             };
 
-            if (especiales[num]) {
-                return especiales[num];
+            if (n <= 29) {
+                return especiales[n];
             }
 
             const decenas = [
@@ -604,11 +605,11 @@
                 'sesenta', 'setenta', 'ochenta', 'noventa'
             ];
 
-            const d = Math.floor(num / 10);
-            const u = num % 10;
+            const d = Math.floor(n / 10);
+            const u = n % 10;
 
-            if (u === 0) {
-                return decenas[d];
+            if (u === 0 || !decenas[d]) {
+                return decenas[d] || unidades[u] || '';
             }
             return `${decenas[d]} y ${unidades[u]}`;
         }
