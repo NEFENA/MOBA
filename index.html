@@ -446,7 +446,6 @@
                 padding-bottom: 0.5rem !important;
                 font-size: 1.15rem !important;
             }
-            /* ¿Dónde hay más? en landscape */
             #more-screen header {
                 padding: 0.3rem 0.75rem !important;
                 border-radius: 1.1rem !important;
@@ -1031,15 +1030,15 @@
             'z': 'zeta'
         };
 
-        // 26 letras del abecedario en inglés con pronunciación exacta para voz en inglés
+        // 26 letras del abecedario en inglés con pronunciación nativa exacta (E -> /iː/, G -> /dʒiː/)
         const ENGLISH_ALPHABET = [
             { label: 'A', speak: 'ay' },
             { label: 'B', speak: 'bee' },
             { label: 'C', speak: 'see' },
             { label: 'D', speak: 'dee' },
-            { label: 'E', speak: 'ee' },
+            { label: 'E', speak: 'E' },
             { label: 'F', speak: 'ef' },
-            { label: 'G', speak: 'jee' },
+            { label: 'G', speak: 'G' },
             { label: 'H', speak: 'aitch' },
             { label: 'I', speak: 'eye' },
             { label: 'J', speak: 'jay' },
@@ -1359,19 +1358,21 @@
             const voices = window.speechSynthesis.getVoices();
             if (!voices || voices.length === 0) return;
 
+            const norm = v => (v.lang || '').replace('_', '-').toLowerCase();
+
             spanishVoice =
-                voices.find(v => v.lang === 'es-PE') ||
-                voices.find(v => v.lang === 'es-419') ||
-                voices.find(v => v.lang === 'es-MX') ||
-                voices.find(v => v.lang === 'es-ES') ||
-                voices.find(v => v.lang.toLowerCase().startsWith('es')) ||
+                voices.find(v => norm(v) === 'es-pe') ||
+                voices.find(v => norm(v) === 'es-419') ||
+                voices.find(v => norm(v) === 'es-mx') ||
+                voices.find(v => norm(v) === 'es-es') ||
+                voices.find(v => norm(v).startsWith('es')) ||
                 null;
 
             englishVoice =
-                voices.find(v => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural'))) ||
-                voices.find(v => v.lang === 'en-US') ||
-                voices.find(v => v.lang === 'en-GB') ||
-                voices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+                voices.find(v => norm(v) === 'en-us' && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural'))) ||
+                voices.find(v => norm(v) === 'en-us') ||
+                voices.find(v => norm(v) === 'en-gb') ||
+                voices.find(v => norm(v).startsWith('en')) ||
                 null;
         }
 
@@ -1386,13 +1387,15 @@
                 return;
             }
 
+            if (!spanishVoice) loadVoices();
+
             try {
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 if (spanishVoice) {
                     utterance.voice = spanishVoice;
                 }
-                utterance.lang = spanishVoice ? spanishVoice.lang : 'es-ES';
+                utterance.lang = spanishVoice ? spanishVoice.lang.replace('_', '-') : 'es-ES';
                 utterance.rate = 0.92;
                 utterance.pitch = 1.1;
                 utterance.volume = 1.0;
@@ -1418,13 +1421,14 @@
 
         function speakEnglishText(text) {
             if (!('speechSynthesis' in window)) return;
+            if (!englishVoice) loadVoices();
             try {
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 if (englishVoice) {
                     utterance.voice = englishVoice;
                 }
-                utterance.lang = englishVoice ? englishVoice.lang : 'en-US';
+                utterance.lang = englishVoice ? englishVoice.lang.replace('_', '-') : 'en-US';
                 utterance.rate = 0.88;
                 utterance.pitch = 1.05;
                 utterance.volume = 1.0;
@@ -2157,12 +2161,10 @@
 
             document.getElementById('more-round-text').textContent = String(moreRound);
 
-            // Elegir un objeto o fruta distinto al anterior
             const availableItems = COUNTABLE_OBJECTS.filter(obj => obj.emoji !== lastMoreEmoji);
             moreCurrentItem = availableItems[Math.floor(Math.random() * availableItems.length)];
             lastMoreEmoji = moreCurrentItem.emoji;
 
-            // Generar 2 cantidades distintas entre 1 y 20
             const countA = Math.floor(Math.random() * 20) + 1;
             let countB = countA;
             while (countB === countA) {
@@ -2194,7 +2196,6 @@
                 const optionBtn = document.createElement('button');
                 optionBtn.type = 'button';
 
-                // Ajustar tamaño y columnas de los emojis dentro del cuadrado según la cantidad (hasta 20)
                 let emojiSizeClass = 'text-3xl sm:text-4xl';
                 let gridColsClass = 'grid-cols-3';
                 if (count <= 4) {
@@ -2220,7 +2221,6 @@
                 optionBtn.className =
                     `more-option-btn btn-3d bg-white hover:bg-slate-50 ${theme.border} ${theme.shadow} border-4 rounded-[2rem] p-2.5 sm:p-4 flex flex-col items-center justify-between gap-2.5 sm:gap-3 cursor-pointer animate-pop`;
 
-                // Tocar tanto el cuadrado con frutas/objetos como el número de abajo selecciona esta opción
                 optionBtn.innerHTML = `
                     <div class="more-box-square w-full h-44 sm:h-52 bg-slate-50/90 rounded-2xl border-2 border-slate-200/80 p-2 grid ${gridColsClass} place-items-center content-center gap-1 overflow-hidden">
                         ${itemsHtml}
@@ -2246,12 +2246,10 @@
             const maxCount = Math.max(...moreCounts);
 
             if (selectedCount === maxCount) {
-                // ===== RESPUESTA CORRECTA =====
                 moreTransitioning = true;
                 moreScore += 1;
                 document.getElementById('more-score-text').textContent = String(moreScore);
 
-                // Stickers de reacción (guau.png a la primera, tupuedes.png tras error)
                 if (!moreHasMadeMistake) {
                     showReactionImage('guau');
                 } else {
@@ -2272,11 +2270,9 @@
                     renderMoreRound(true);
                 });
             } else {
-                // ===== RESPUESTA INCORRECTA =====
                 moreHasMadeMistake = true;
                 buttonElement.disabled = true;
 
-                // Sticker de error (enserio.png)
                 showReactionImage('enserio');
 
                 buttonElement.classList.remove('animate-shake');
