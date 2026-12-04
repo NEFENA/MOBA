@@ -1383,34 +1383,118 @@
             }, config.duration);
         }
 
-        /* ==================== SÍNTESIS DE VOZ (ESPAÑOL E INGLÉS INDEPENDIENTES) ==================== */
+     /* ==================== SÍNTESIS DE VOZ OPTIMIZADA (ESPAÑOL E INGLÉS) ==================== */
+
+        function scoreSpanishVoice(voice) {
+            const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+            if (!lang.startsWith('es')) return -1000;
+
+            const name = (voice.name || '').toLowerCase();
+            let score = 0;
+
+            // 1. Máxima prioridad: voces neuronales, mejoradas o de alta calidad
+            if (/(premium|enhanced|mejorada|natural|neural|wavenet|studio|online)/.test(name)) {
+                score += 100;
+            }
+
+            // 2. Voces de Google en Android Chrome (suenan mucho más naturales que las locales)
+            if (name.includes('google')) {
+                score += 55;
+            }
+
+            // 3. Nombres de voces humanas más claras en iOS / macOS / Windows
+            if (/(paulina|mónica|monica|camila|jimena|sofía|sofia|valeria|lucía|lucia|paloma|dalia|sabina|elena)/.test(name)) {
+                score += 40;
+            }
+
+            // 4. Penalizar voces comprimidas o robóticas
+            if (/(compact|eloquence|espeak|loquendo)/.test(name)) {
+                score -= 150;
+            }
+
+            // 5. Preferencia regional (secundaria frente a la calidad Mejorada)
+            if (lang === 'es-pe') score += 30;
+            else if (lang === 'es-419') score += 26;
+            else if (lang === 'es-mx') score += 24;
+            else if (lang === 'es-co') score += 22;
+            else if (lang === 'es-ar') score += 20;
+            else if (lang === 'es-us') score += 18;
+            else if (lang === 'es-es') score += 15;
+
+            return score;
+        }
+
+        function scoreEnglishVoice(voice) {
+            const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+            if (!lang.startsWith('en')) return -1000;
+
+            const name = (voice.name || '').toLowerCase();
+            let score = 0;
+
+            // 1. Máxima prioridad: voces neuronales o mejoradas
+            if (/(premium|enhanced|mejorada|natural|neural|wavenet|studio|online)/.test(name)) {
+                score += 100;
+            }
+
+            // 2. Voces de Google en Android Chrome
+            if (name.includes('google')) {
+                score += 55;
+            }
+
+            // 3. Nombres de voces humanas claras en inglés
+            if (/(ava|allison|samantha|nicky|zoe|siri|victoria|jenny|aria|daniel|serena)/.test(name)) {
+                score += 40;
+            }
+
+            // 4. Bloquear voces comprimidas y voces robóticas/efectos de Apple
+            if (/(compact|eloquence|espeak|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)/.test(name)) {
+                score -= 200;
+            }
+
+            // 5. Preferencia de acento (inglés americano primero)
+            if (lang === 'en-us') score += 30;
+            else if (lang === 'en-gb') score += 20;
+            else if (lang === 'en-au') score += 15;
+            else if (lang === 'en-ca') score += 15;
+
+            return score;
+        }
 
         function loadVoices() {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices();
             if (!voices || voices.length === 0) return;
 
-            const norm = v => (v.lang || '').replace('_', '-').toLowerCase();
+            let bestEs = null;
+            let bestEsScore = -999;
 
-            spanishVoice =
-                voices.find(v => norm(v) === 'es-pe') ||
-                voices.find(v => norm(v) === 'es-419') ||
-                voices.find(v => norm(v) === 'es-mx') ||
-                voices.find(v => norm(v) === 'es-es') ||
-                voices.find(v => norm(v).startsWith('es')) ||
-                null;
+            let bestEn = null;
+            let bestEnScore = -999;
 
-            englishVoice =
-                voices.find(v => norm(v) === 'en-us' && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural'))) ||
-                voices.find(v => norm(v) === 'en-us') ||
-                voices.find(v => norm(v) === 'en-gb') ||
-                voices.find(v => norm(v).startsWith('en')) ||
-                null;
+            for (const v of voices) {
+                const esScore = scoreSpanishVoice(v);
+                if (esScore > bestEsScore) {
+                    bestEsScore = esScore;
+                    bestEs = v;
+                }
+
+                const enScore = scoreEnglishVoice(v);
+                if (enScore > bestEnScore) {
+                    bestEnScore = enScore;
+                    bestEn = v;
+                }
+            }
+
+            if (bestEs) spanishVoice = bestEs;
+            if (bestEn) englishVoice = bestEn;
         }
 
         if ('speechSynthesis' in window) {
             loadVoices();
             window.speechSynthesis.onvoiceschanged = loadVoices;
+            // Reintentos iniciales para Safari en iOS/iPadOS donde getVoices() tarda unos milisegundos
+            setTimeout(loadVoices, 250);
+            setTimeout(loadVoices, 1000);
         }
 
         function speakText(text, onEndCallback = null) {
@@ -1427,9 +1511,9 @@
                 if (spanishVoice) {
                     utterance.voice = spanishVoice;
                 }
-                utterance.lang = spanishVoice ? spanishVoice.lang.replace('_', '-') : 'es-ES';
-                utterance.rate = 0.92;
-                utterance.pitch = 1.1;
+                utterance.lang = spanishVoice ? spanishVoice.lang.replace('_', '-') : 'es-PE';
+                utterance.rate = 0.94;
+                utterance.pitch = 1.0; // Tono natural sin distorsión metálica
                 utterance.volume = 1.0;
 
                 if (onEndCallback) {
@@ -1461,8 +1545,8 @@
                     utterance.voice = englishVoice;
                 }
                 utterance.lang = englishVoice ? englishVoice.lang.replace('_', '-') : 'en-US';
-                utterance.rate = 0.88;
-                utterance.pitch = 1.05;
+                utterance.rate = 0.90;
+                utterance.pitch = 1.0; // Tono natural sin distorsión metálica
                 utterance.volume = 1.0;
                 window.speechSynthesis.speak(utterance);
             } catch (err) {}
