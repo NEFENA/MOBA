@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <!-- Bloqueo de zoom táctil y adaptación de pantalla completa en móvil y tablet -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Juego Educativo de Letras y Números</title>
+    <title>Juego Educativo de Letras, Números y Banderas</title>
     <!-- Tailwind CSS para diseño moderno y adaptable -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tipografías: Fredoka (títulos), Nunito (textos), Playwrite ES (caligrafía a lapicero) y Montserrat Black (mayúsculas imponentes) -->
@@ -235,25 +235,29 @@
                 font-size: 0.9rem !important;
             }
             .menu-grid {
-                gap: 0.75rem !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 0.65rem !important;
+            }
+            .menu-card-span {
+                grid-column: span 1 / span 1 !important;
             }
             .menu-card-btn {
-                padding: 0.65rem 0.75rem !important;
+                padding: 0.6rem 0.65rem !important;
                 border-radius: 1.5rem !important;
             }
             .menu-card-badge {
-                width: 3.3rem !important;
-                height: 3.3rem !important;
-                margin-bottom: 0.3rem !important;
+                width: 3.1rem !important;
+                height: 3.1rem !important;
+                margin-bottom: 0.25rem !important;
             }
             .menu-card-badge span {
-                font-size: 1.6rem !important;
+                font-size: 1.45rem !important;
             }
             .menu-card-title {
-                font-size: 1.35rem !important;
+                font-size: 1.25rem !important;
             }
             .menu-card-desc {
-                font-size: 0.78rem !important;
+                font-size: 0.75rem !important;
                 margin-top: 0.1rem !important;
             }
             .difficulty-card-btn {
@@ -269,6 +273,25 @@
             }
             .difficulty-range {
                 font-size: 1rem !important;
+            }
+            .continent-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 0.55rem !important;
+            }
+            .continent-card-btn {
+                padding: 0.5rem 0.5rem !important;
+                border-radius: 1.35rem !important;
+            }
+            .continent-emoji {
+                font-size: 1.55rem !important;
+                margin-bottom: 0.1rem !important;
+            }
+            .continent-title {
+                font-size: 1.15rem !important;
+            }
+            .continent-count {
+                font-size: 0.72rem !important;
+                margin-top: 0.15rem !important;
             }
             #game-screen {
                 justify-content: space-between !important;
@@ -286,6 +309,9 @@
                 max-width: 24rem !important;
                 border-width: 5px !important;
                 border-radius: 1.6rem !important;
+            }
+            .flag-img-display {
+                max-height: 92px !important;
             }
             .handwriting-sheet {
                 height: 112px !important;
@@ -308,6 +334,9 @@
             .option-number-text {
                 font-size: 2.1rem !important;
             }
+            .option-flag-text {
+                font-size: 0.95rem !important;
+            }
             .reaction-img {
                 max-height: 150px !important;
             }
@@ -320,9 +349,9 @@
     <div id="reaction-container" class="reaction-overlay hidden" aria-hidden="true"></div>
 
     <!-- ==================== PANTALLA 1: MENÚ PRINCIPAL ==================== -->
-    <main id="menu-screen" class="w-full max-w-3xl h-full flex flex-col items-center justify-center py-2 px-1">
+    <main id="menu-screen" class="w-full max-w-4xl h-full flex flex-col items-center justify-center py-2 px-1">
         <!-- Título Principal -->
-        <div class="menu-header text-center mb-5 sm:mb-7 animate-pop">
+        <div class="menu-header text-center mb-4 sm:mb-7 animate-pop">
             <h1 class="menu-title font-fredoka text-3xl sm:text-5xl font-bold text-indigo-700 tracking-wide drop-shadow-sm mb-1.5">
                 ¡Aprende Jugando!
             </h1>
@@ -331,29 +360,39 @@
             </p>
         </div>
 
-        <!-- Contenedor de 2 Botones Principales: Minúsculas (con opciones Mayúsculas) y Números -->
-        <div class="menu-grid grid grid-cols-2 gap-4 sm:gap-7 w-full max-w-2xl">
+        <!-- Contenedor de 3 Botones Principales: Minúsculas, Números y Banderas -->
+        <div class="menu-grid grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6 w-full max-w-3xl">
             
             <!-- Botón 1: Letras minúsculas -> MAYÚSCULAS -->
             <button type="button" onclick="startGame('lowercase')"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#047857] border-4 border-emerald-300 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform gap-1.5">
-                    <span class="font-classic-lower text-3xl sm:text-4xl text-white">a</span>
-                    <span class="text-xl sm:text-2xl font-bold">→</span>
-                    <span class="font-imposing-upper text-3xl sm:text-4xl text-white">A</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#047857] border-4 border-emerald-300 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-16 h-16 sm:w-22 sm:h-22 rounded-2xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform gap-1">
+                    <span class="font-classic-lower text-2xl sm:text-4xl text-white">a</span>
+                    <span class="text-lg sm:text-2xl font-bold">→</span>
+                    <span class="font-imposing-upper text-2xl sm:text-4xl text-white">A</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-2xl sm:text-4xl font-bold tracking-wider">minúsculas</span>
-                <span class="menu-card-desc text-emerald-100 font-bold text-xs sm:text-base mt-1">Busca su MAYÚSCULA</span>
+                <span class="menu-card-title font-fredoka text-xl sm:text-3xl font-bold tracking-wider">minúsculas</span>
+                <span class="menu-card-desc text-emerald-100 font-bold text-xs sm:text-sm mt-1">Busca su MAYÚSCULA</span>
             </button>
 
             <!-- Botón 2: Números (abre selector de dificultad) -->
             <button type="button" onclick="openNumberLevels()"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#B45309] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <span class="font-fredoka text-3xl sm:text-4xl font-bold">123</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#B45309] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-16 h-16 sm:w-22 sm:h-22 rounded-2xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                    <span class="font-fredoka text-2xl sm:text-4xl font-bold">123</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-2xl sm:text-4xl font-bold tracking-wider">NÚMEROS</span>
-                <span class="menu-card-desc text-amber-100 font-bold text-xs sm:text-base mt-1">Del 0 al 100</span>
+                <span class="menu-card-title font-fredoka text-xl sm:text-3xl font-bold tracking-wider">NÚMEROS</span>
+                <span class="menu-card-desc text-amber-100 font-bold text-xs sm:text-sm mt-1">Del 0 al 100</span>
+            </button>
+
+            <!-- Botón 3: Banderas de Países (abre selector de continentes) -->
+            <button type="button" onclick="openContinentMenu()"
+                class="menu-card-span col-span-2 sm:col-span-1 menu-card-btn btn-3d group bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#1D4ED8] border-4 border-sky-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-16 h-16 sm:w-22 sm:h-22 rounded-2xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                    <span class="text-3xl sm:text-5xl">🌍</span>
+                </div>
+                <span class="menu-card-title font-fredoka text-xl sm:text-3xl font-bold tracking-wider">BANDERAS</span>
+                <span class="menu-card-desc text-sky-100 font-bold text-xs sm:text-sm mt-1">Países del mundo</span>
             </button>
 
         </div>
@@ -399,6 +438,67 @@
                 <span class="difficulty-emoji text-3xl sm:text-5xl mb-2 group-hover:scale-110 transition-transform">🏆</span>
                 <span class="difficulty-title font-fredoka text-xl sm:text-3xl font-bold">Difícil</span>
                 <span class="difficulty-range bg-white/25 px-3 py-0.5 rounded-full font-extrabold text-sm sm:text-xl mt-1.5">51 a 100</span>
+            </button>
+
+        </div>
+    </section>
+
+    <!-- ==================== PANTALLA 1C: CONTINENTES DE BANDERAS ==================== -->
+    <section id="continent-screen" class="hidden w-full max-w-3xl h-full flex flex-col items-center justify-center py-2 px-1">
+        <!-- Encabezado y botón volver -->
+        <div class="w-full max-w-2xl flex items-center justify-between mb-3 sm:mb-5">
+            <button type="button" onclick="returnToMenu()"
+                class="btn-3d bg-white hover:bg-slate-100 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl shadow-[0_4px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span>⬅️</span>
+                <span>Volver</span>
+            </button>
+            <h2 class="font-fredoka text-xl sm:text-4xl font-bold text-blue-700 text-center">
+                Elige un continente
+            </h2>
+            <div class="w-16 sm:w-24"></div>
+        </div>
+
+        <!-- 5 Botones de Continentes -->
+        <div class="continent-grid grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 w-full max-w-2xl">
+            
+            <!-- América -->
+            <button type="button" onclick="startContinentGame('america')"
+                class="continent-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#0F766E] border-4 border-emerald-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="continent-emoji text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">🌎</span>
+                <span class="continent-title font-fredoka text-xl sm:text-2xl font-bold">América</span>
+                <span class="continent-count bg-white/25 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm mt-1">22 países</span>
+            </button>
+
+            <!-- Europa -->
+            <button type="button" onclick="startContinentGame('europa')"
+                class="continent-card-btn btn-3d group bg-gradient-to-b from-indigo-400 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#3730A3] border-4 border-indigo-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="continent-emoji text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">🏰</span>
+                <span class="continent-title font-fredoka text-xl sm:text-2xl font-bold">Europa</span>
+                <span class="continent-count bg-white/25 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm mt-1">22 países</span>
+            </button>
+
+            <!-- Asia -->
+            <button type="button" onclick="startContinentGame('asia')"
+                class="continent-card-btn btn-3d group bg-gradient-to-b from-rose-400 to-red-500 hover:from-rose-500 hover:to-red-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#B91C1C] border-4 border-rose-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="continent-emoji text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">🏯</span>
+                <span class="continent-title font-fredoka text-xl sm:text-2xl font-bold">Asia</span>
+                <span class="continent-count bg-white/25 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm mt-1">18 países</span>
+            </button>
+
+            <!-- África -->
+            <button type="button" onclick="startContinentGame('africa')"
+                class="continent-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#C2410C] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="continent-emoji text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">🦁</span>
+                <span class="continent-title font-fredoka text-xl sm:text-2xl font-bold">África</span>
+                <span class="continent-count bg-white/25 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm mt-1">16 países</span>
+            </button>
+
+            <!-- Oceanía -->
+            <button type="button" onclick="startContinentGame('oceania')"
+                class="col-span-2 sm:col-span-1 continent-card-btn btn-3d group bg-gradient-to-b from-cyan-400 to-sky-500 hover:from-cyan-500 hover:to-sky-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#0369A1] border-4 border-cyan-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="continent-emoji text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">🦘</span>
+                <span class="continent-title font-fredoka text-xl sm:text-2xl font-bold">Oceanía</span>
+                <span class="continent-count bg-white/25 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm mt-1">10 países</span>
             </button>
 
         </div>
@@ -556,6 +656,108 @@
             'z': 'zeta'
         };
 
+        // Banderas del mundo divididas por continentes
+        const FLAGS_BY_CONTINENT = {
+            america: [
+                { name: 'Perú', code: 'pe', emoji: '🇵🇪' },
+                { name: 'Argentina', code: 'ar', emoji: '🇦🇷' },
+                { name: 'Brasil', code: 'br', emoji: '🇧🇷' },
+                { name: 'Chile', code: 'cl', emoji: '🇨🇱' },
+                { name: 'Colombia', code: 'co', emoji: '🇨🇴' },
+                { name: 'Ecuador', code: 'ec', emoji: '🇪🇨' },
+                { name: 'Bolivia', code: 'bo', emoji: '🇧🇴' },
+                { name: 'Venezuela', code: 've', emoji: '🇻🇪' },
+                { name: 'Uruguay', code: 'uy', emoji: '🇺🇾' },
+                { name: 'Paraguay', code: 'py', emoji: '🇵🇾' },
+                { name: 'México', code: 'mx', emoji: '🇲🇽' },
+                { name: 'Estados Unidos', code: 'us', emoji: '🇺🇸' },
+                { name: 'Canadá', code: 'ca', emoji: '🇨🇦' },
+                { name: 'Cuba', code: 'cu', emoji: '🇨🇺' },
+                { name: 'Costa Rica', code: 'cr', emoji: '🇨🇷' },
+                { name: 'Panamá', code: 'pa', emoji: '🇵🇦' },
+                { name: 'Guatemala', code: 'gt', emoji: '🇬🇹' },
+                { name: 'Honduras', code: 'hn', emoji: '🇭🇳' },
+                { name: 'El Salvador', code: 'sv', emoji: '🇸🇻' },
+                { name: 'Nicaragua', code: 'ni', emoji: '🇳🇮' },
+                { name: 'República Dominicana', code: 'do', emoji: '🇩🇴' },
+                { name: 'Jamaica', code: 'jm', emoji: '🇯🇲' }
+            ],
+            europa: [
+                { name: 'España', code: 'es', emoji: '🇪🇸' },
+                { name: 'Francia', code: 'fr', emoji: '🇫🇷' },
+                { name: 'Italia', code: 'it', emoji: '🇮🇹' },
+                { name: 'Alemania', code: 'de', emoji: '🇩🇪' },
+                { name: 'Reino Unido', code: 'gb', emoji: '🇬🇧' },
+                { name: 'Portugal', code: 'pt', emoji: '🇵🇹' },
+                { name: 'Países Bajos', code: 'nl', emoji: '🇳🇱' },
+                { name: 'Bélgica', code: 'be', emoji: '🇧🇪' },
+                { name: 'Suiza', code: 'ch', emoji: '🇨🇭' },
+                { name: 'Suecia', code: 'se', emoji: '🇸🇪' },
+                { name: 'Noruega', code: 'no', emoji: '🇳🇴' },
+                { name: 'Dinamarca', code: 'dk', emoji: '🇩🇰' },
+                { name: 'Finlandia', code: 'fi', emoji: '🇫🇮' },
+                { name: 'Polonia', code: 'pl', emoji: '🇵🇱' },
+                { name: 'Grecia', code: 'gr', emoji: '🇬🇷' },
+                { name: 'Irlanda', code: 'ie', emoji: '🇮🇪' },
+                { name: 'Austria', code: 'at', emoji: '🇦🇹' },
+                { name: 'Ucrania', code: 'ua', emoji: '🇺🇦' },
+                { name: 'Rusia', code: 'ru', emoji: '🇷🇺' },
+                { name: 'Croacia', code: 'hr', emoji: '🇭🇷' },
+                { name: 'Turquía', code: 'tr', emoji: '🇹🇷' },
+                { name: 'Islandia', code: 'is', emoji: '🇮🇸' }
+            ],
+            asia: [
+                { name: 'Japón', code: 'jp', emoji: '🇯🇵' },
+                { name: 'China', code: 'cn', emoji: '🇨🇳' },
+                { name: 'Corea del Sur', code: 'kr', emoji: '🇰🇷' },
+                { name: 'India', code: 'in', emoji: '🇮🇳' },
+                { name: 'Tailandia', code: 'th', emoji: '🇹🇭' },
+                { name: 'Vietnam', code: 'vn', emoji: '🇻🇳' },
+                { name: 'Filipinas', code: 'ph', emoji: '🇵🇭' },
+                { name: 'Indonesia', code: 'id', emoji: '🇮🇩' },
+                { name: 'Malasia', code: 'my', emoji: '🇲🇾' },
+                { name: 'Singapur', code: 'sg', emoji: '🇸🇬' },
+                { name: 'Arabia Saudita', code: 'sa', emoji: '🇸🇦' },
+                { name: 'Emiratos Árabes', code: 'ae', emoji: '🇦🇪' },
+                { name: 'Israel', code: 'il', emoji: '🇮🇱' },
+                { name: 'Catar', code: 'qa', emoji: '🇶🇦' },
+                { name: 'Irán', code: 'ir', emoji: '🇮🇷' },
+                { name: 'Pakistán', code: 'pk', emoji: '🇵🇰' },
+                { name: 'Mongolia', code: 'mn', emoji: '🇲🇳' },
+                { name: 'Nepal', code: 'np', emoji: '🇳🇵' }
+            ],
+            africa: [
+                { name: 'Egipto', code: 'eg', emoji: '🇪🇬' },
+                { name: 'Sudáfrica', code: 'za', emoji: '🇿🇦' },
+                { name: 'Marruecos', code: 'ma', emoji: '🇲🇦' },
+                { name: 'Nigeria', code: 'ng', emoji: '🇳🇬' },
+                { name: 'Kenia', code: 'ke', emoji: '🇰🇪' },
+                { name: 'Ghana', code: 'gh', emoji: '🇬🇭' },
+                { name: 'Etiopía', code: 'et', emoji: '🇪🇹' },
+                { name: 'Argelia', code: 'dz', emoji: '🇩🇿' },
+                { name: 'Túnez', code: 'tn', emoji: '🇹🇳' },
+                { name: 'Senegal', code: 'sn', emoji: '🇸🇳' },
+                { name: 'Camerún', code: 'cm', emoji: '🇨🇲' },
+                { name: 'Costa de Marfil', code: 'ci', emoji: '🇨🇮' },
+                { name: 'Tanzania', code: 'tz', emoji: '🇹🇿' },
+                { name: 'Angola', code: 'ao', emoji: '🇦🇴' },
+                { name: 'Madagascar', code: 'mg', emoji: '🇲🇬' },
+                { name: 'Uganda', code: 'ug', emoji: '🇺🇬' }
+            ],
+            oceania: [
+                { name: 'Australia', code: 'au', emoji: '🇦🇺' },
+                { name: 'Nueva Zelanda', code: 'nz', emoji: '🇳🇿' },
+                { name: 'Fiyi', code: 'fj', emoji: '🇫🇯' },
+                { name: 'Papúa Nueva Guinea', code: 'pg', emoji: '🇵🇬' },
+                { name: 'Samoa', code: 'ws', emoji: '🇼🇸' },
+                { name: 'Tonga', code: 'to', emoji: '🇹🇴' },
+                { name: 'Vanuatu', code: 'vu', emoji: '🇻🇺' },
+                { name: 'Islas Salomón', code: 'sb', emoji: '🇸🇧' },
+                { name: 'Micronesia', code: 'fm', emoji: '🇫🇲' },
+                { name: 'Palaos', code: 'pw', emoji: '🇵🇼' }
+            ]
+        };
+
         /**
          * Convierte un número entero del 0 al 100 a su escritura en español.
          */
@@ -615,16 +817,17 @@
         }
 
         /* ==================== ESTADO GLOBAL DEL JUEGO ==================== */
-        let gameMode = null;          // 'lowercase' | 'numbers'
-        let numberDifficulty = 'easy'; // 'easy' (0-20) | 'medium' (21-50) | 'hard' (51-100)
-        let deck = [];                // Mazo barajado del ciclo actual
-        let currentIndex = 0;         // Índice de la pregunta actual dentro del ciclo
-        let currentTarget = null;     // Elemento actual (letra minúscula o número)
-        let score = 0;                // Contador de aciertos acumulados
-        let isTransitioning = false;  // Bloquea toques repetidos durante celebración
-        let hasMadeMistake = false;   // Rastrea si el niño falló en la pregunta actual
-        let spanishVoice = null;      // Voz en español seleccionada del sistema
-        let reactionTimeout = null;   // Temporizador para ocultar la imagen animada
+        let gameMode = null;              // 'lowercase' | 'numbers' | 'flags'
+        let numberDifficulty = 'easy';     // 'easy' (0-20) | 'medium' (21-50) | 'hard' (51-100)
+        let selectedContinent = 'america'; // 'america' | 'europa' | 'asia' | 'africa' | 'oceania'
+        let deck = [];                    // Mazo barajado del ciclo actual
+        let currentIndex = 0;             // Índice de la pregunta actual dentro del ciclo
+        let currentTarget = null;         // Elemento actual (letra, número u objeto país)
+        let score = 0;                    // Contador de aciertos acumulados
+        let isTransitioning = false;      // Bloquea toques repetidos durante celebración
+        let hasMadeMistake = false;       // Rastrea si el niño falló en la pregunta actual
+        let spanishVoice = null;          // Voz en español seleccionada del sistema
+        let reactionTimeout = null;       // Temporizador para ocultar la imagen animada
 
         // Colores amigables para los 3 botones de alternativas
         const OPTION_STYLES = [
@@ -794,8 +997,10 @@
         function buildNewDeck() {
             if (gameMode === 'lowercase') {
                 deck = shuffleArray(SPANISH_ALPHABET_LOWER);
-            } else {
+            } else if (gameMode === 'numbers') {
                 deck = shuffleArray(getNumberPoolByDifficulty());
+            } else if (gameMode === 'flags') {
+                deck = shuffleArray(FLAGS_BY_CONTINENT[selectedContinent]);
             }
             currentIndex = 0;
         }
@@ -804,8 +1009,10 @@
             let pool = [];
             if (gameMode === 'lowercase') {
                 pool = SPANISH_ALPHABET_LOWER.filter(item => item !== correctItem);
-            } else {
+            } else if (gameMode === 'numbers') {
                 pool = getNumberPoolByDifficulty().filter(item => item !== correctItem);
+            } else if (gameMode === 'flags') {
+                pool = FLAGS_BY_CONTINENT[selectedContinent].filter(item => item.code !== correctItem.code);
             }
 
             const distractors = shuffleArray(pool).slice(0, 2);
@@ -818,6 +1025,7 @@
             loadSpanishVoice();
             speakText('Elige el nivel de dificultad');
             document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('continent-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('difficulty-screen').classList.remove('hidden');
         }
@@ -825,6 +1033,20 @@
         function startNumberLevel(difficulty) {
             numberDifficulty = difficulty;
             startGame('numbers');
+        }
+
+        function openContinentMenu() {
+            loadSpanishVoice();
+            speakText('Elige un continente');
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('difficulty-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('continent-screen').classList.remove('hidden');
+        }
+
+        function startContinentGame(continent) {
+            selectedContinent = continent;
+            startGame('flags');
         }
 
         function startGame(mode) {
@@ -838,6 +1060,7 @@
 
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('difficulty-screen').classList.add('hidden');
+            document.getElementById('continent-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
 
             buildNewDeck();
@@ -856,6 +1079,7 @@
             document.getElementById('round-banner').classList.add('hidden');
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('difficulty-screen').classList.add('hidden');
+            document.getElementById('continent-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.remove('hidden');
         }
 
@@ -865,10 +1089,15 @@
             renderQuestion(true);
         }
 
+        function getQuestionPhrase() {
+            if (gameMode === 'numbers') return '¿Qué número es?';
+            if (gameMode === 'flags') return '¿De qué país es esta bandera?';
+            return '¿Qué letra es?';
+        }
+
         function repeatQuestion() {
             if (isTransitioning) return;
-            const questionPhrase = gameMode === 'numbers' ? '¿Qué número es?' : '¿Qué letra es?';
-            speakText(questionPhrase);
+            speakText(getQuestionPhrase());
 
             const card = document.getElementById('target-card');
             card.classList.remove('animate-pop');
@@ -907,7 +1136,7 @@
                         <span class="case-tag">minúscula</span>
                     </div>
                 `;
-            } else {
+            } else if (gameMode === 'numbers') {
                 questionLabel.textContent = '¿Qué número es?';
                 const numberWord = numberToSpanishText(currentTarget);
 
@@ -923,6 +1152,18 @@
                         ${numberWord}
                     </span>
                 `;
+            } else if (gameMode === 'flags') {
+                questionLabel.textContent = '¿De qué país es esta bandera?';
+                targetWrapper.innerHTML = `
+                    <div class="w-full h-full flex items-center justify-center p-1">
+                        <img
+                            src="https://flagcdn.com/w320/${currentTarget.code}.png"
+                            alt="Bandera"
+                            class="flag-img-display max-h-[168px] sm:max-h-[195px] w-auto max-w-full object-contain rounded-xl border-2 border-slate-200 shadow-md"
+                            onerror="this.outerHTML='<span class=\\'text-8xl sm:text-9xl select-none\\'>${currentTarget.emoji}</span>'"
+                        />
+                    </div>
+                `;
             }
 
             // Generar las 3 alternativas
@@ -935,24 +1176,29 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
 
-                // En minúsculas las opciones van en MAYÚSCULAS gruesas; en números en cifras
-                const displayOption = gameMode === 'lowercase'
-                    ? String(optionValue).toUpperCase()
-                    : String(optionValue);
-
-                const optionFontClass = gameMode === 'lowercase'
-                    ? 'font-imposing-upper option-letter-text text-5xl sm:text-7xl'
-                    : 'font-fredoka font-bold option-number-text text-4xl sm:text-6xl';
-
-                btn.className = `option-btn btn-3d ${style.bg} ${style.border} ${style.shadow} ${style.text} border-4 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center relative cursor-pointer px-2`;
+                btn.className = `option-btn btn-3d ${style.bg} ${style.border} ${style.shadow} ${style.text} border-4 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center relative cursor-pointer px-1.5`;
 
                 if (gameMode === 'lowercase') {
+                    const displayOption = String(optionValue).toUpperCase();
                     btn.innerHTML = `
-                        <span class="${optionFontClass}">${displayOption}</span>
+                        <span class="font-imposing-upper option-letter-text text-5xl sm:text-7xl">${displayOption}</span>
                         <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-400 mt-1">MAYÚSCULA</span>
                     `;
-                } else {
-                    btn.innerHTML = `<span class="${optionFontClass}">${displayOption}</span>`;
+                } else if (gameMode === 'numbers') {
+                    btn.innerHTML = `<span class="font-fredoka font-bold option-number-text text-4xl sm:text-6xl">${optionValue}</span>`;
+                } else if (gameMode === 'flags') {
+                    const countryName = optionValue.name;
+                    let flagTextClass = 'text-base sm:text-2xl';
+                    if (countryName.length > 14) {
+                        flagTextClass = 'text-xs sm:text-base';
+                    } else if (countryName.length > 9) {
+                        flagTextClass = 'text-sm sm:text-lg';
+                    }
+                    btn.innerHTML = `
+                        <span class="font-fredoka font-bold option-flag-text text-center leading-tight break-words w-full ${flagTextClass}">
+                            ${countryName}
+                        </span>
+                    `;
                 }
 
                 btn.addEventListener('click', () => handleOptionClick(btn, optionValue));
@@ -960,8 +1206,7 @@
             });
 
             if (shouldSpeakQuestion) {
-                const questionPhrase = gameMode === 'numbers' ? '¿Qué número es?' : '¿Qué letra es?';
-                speakText(questionPhrase);
+                speakText(getQuestionPhrase());
             }
         }
 
@@ -970,7 +1215,11 @@
         function handleOptionClick(buttonElement, selectedValue) {
             if (isTransitioning || buttonElement.disabled) return;
 
-            if (selectedValue === currentTarget) {
+            const isCorrect = gameMode === 'flags'
+                ? selectedValue.code === currentTarget.code
+                : selectedValue === currentTarget;
+
+            if (isCorrect) {
                 // ===== RESPUESTA CORRECTA =====
                 isTransitioning = true;
                 score += 1;
@@ -987,16 +1236,21 @@
                 allButtons.forEach(b => (b.disabled = true));
 
                 buttonElement.className =
-                    'option-btn bg-emerald-400 border-4 border-emerald-200 shadow-[0_6px_0_#047857] text-white rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-2 animate-celebrate';
+                    'option-btn bg-emerald-400 border-4 border-emerald-200 shadow-[0_6px_0_#047857] text-white rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-1.5 animate-celebrate';
 
                 const targetCard = document.getElementById('target-card');
                 targetCard.classList.add('animate-celebrate');
 
                 spawnCelebrationStars(buttonElement);
 
-                const spokenItem = gameMode === 'numbers'
-                    ? numberToSpanishText(currentTarget)
-                    : LETTER_PRONUNCIATION[currentTarget];
+                let spokenItem = '';
+                if (gameMode === 'numbers') {
+                    spokenItem = numberToSpanishText(currentTarget);
+                } else if (gameMode === 'flags') {
+                    spokenItem = currentTarget.name;
+                } else {
+                    spokenItem = LETTER_PRONUNCIATION[currentTarget];
+                }
 
                 speakText(`${spokenItem}. ¡Correcto!`, () => {
                     advanceToNextQuestion();
@@ -1013,7 +1267,7 @@
                 buttonElement.classList.remove('animate-shake');
                 void buttonElement.offsetWidth;
                 buttonElement.className =
-                    'option-btn bg-rose-100 border-4 border-rose-300 shadow-none text-rose-400 opacity-65 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-2 animate-shake cursor-not-allowed';
+                    'option-btn bg-rose-100 border-4 border-rose-300 shadow-none text-rose-400 opacity-65 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-1.5 animate-shake cursor-not-allowed';
 
                 speakText('No');
             }
