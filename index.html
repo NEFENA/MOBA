@@ -2,352 +2,414 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Aprende Letras y Números</title>
-    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <!-- Bloqueo de zoom táctil y adaptación de pantalla completa en móvil y tablet -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Juego Educativo de Letras y Números</title>
+    <!-- Tailwind CSS para diseño moderno y adaptable -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuentes: Playwrite ES (escritura escolar a lapicero), Montserrat Black (MAYÚSCULAS gruesas), Fredoka y Nunito -->
+    <!-- Tipografías: Fredoka (títulos), Nunito (textos), Playwrite ES (caligrafía a lapicero) y Montserrat Black (mayúsculas imponentes) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@900&family=Nunito:wght@700;800;900&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@800;900&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
     <style>
-        /* Bloqueo total de zoom táctil (pellizco y doble toque) y ajuste a pantalla apaisada */
         html, body {
             font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF9C3 50%, #FCE7F3 100%);
+            width: 100%;
             height: 100dvh;
-            width: 100vw;
             margin: 0;
             padding: 0;
             overflow: hidden;
             user-select: none;
             -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
             touch-action: manipulation;
+            overscroll-behavior: none;
         }
 
         .font-fredoka {
             font-family: 'Fredoka', sans-serif;
         }
 
-        /* Escritura escolar a lapicero para minúsculas */
-        .font-pencil {
+        /* Estilo de minúscula caligráfica escolar tipo lapicero (Playwrite ES) */
+        .font-classic-lower {
             font-family: 'Playwrite ES', 'Comic Sans MS', cursive;
             font-weight: 400;
+            text-transform: lowercase;
+            font-variant-ligatures: none;
+            line-height: 1;
+            display: inline-block;
+            color: #1e293b;
         }
 
-        /* Mayúsculas gruesas e imponentes para las alternativas */
-        .font-uppercase-bold {
-            font-family: 'Montserrat', 'Fredoka', sans-serif;
+        /* Alternativas en MAYÚSCULAS gruesas e imponentes */
+        .font-imposing-upper {
+            font-family: 'Montserrat', sans-serif;
             font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1;
         }
 
-        /* Pauta caligráfica escolar de 3 líneas */
-        .handwriting-guide {
+        /* Pauta caligráfica escolar de 3 líneas (doble raya para distinguir altura de minúsculas) */
+        .handwriting-sheet {
             position: relative;
             width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-        }
-
-        /* Línea superior discontinua (ascendentes como k, l) */
-        .guide-top {
-            position: absolute;
-            top: 14%;
-            left: 6%;
-            right: 6%;
-            border-top: 2.5px dashed rgba(56, 189, 248, 0.55);
-            pointer-events: none;
-        }
-
-        /* Línea media discontinua (altura de minúsculas cortas: s, w, v, c, o, z) */
-        .guide-middle {
-            position: absolute;
-            top: 48%;
-            left: 6%;
-            right: 6%;
-            border-top: 2.5px dashed rgba(244, 114, 182, 0.55);
-            pointer-events: none;
-        }
-
-        /* Línea base sólida */
-        .guide-baseline {
-            position: absolute;
-            bottom: 20%;
-            left: 6%;
-            right: 6%;
-            border-bottom: 3px solid rgba(100, 116, 139, 0.5);
-            pointer-events: none;
-        }
-
-        /* Botones 3D táctiles */
-        .btn-3d {
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.2s ease;
-            touch-action: manipulation;
-        }
-
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(5px);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
-        }
-
-        /* Animación de sacudida para respuesta incorrecta */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px) rotate(-2deg); }
-            40% { transform: translateX(10px) rotate(2deg); }
-            60% { transform: translateX(-8px); }
-            80% { transform: translateX(8px); }
-        }
-
-        .animate-shake {
-            animation: shake 0.45s ease-in-out;
-        }
-
-        /* Animación de rebote suave para celebrar acierto */
-        @keyframes popSuccess {
-            0% { transform: scale(1); }
-            40% { transform: scale(1.1); }
-            70% { transform: scale(0.97); }
-            100% { transform: scale(1); }
-        }
-
-        .animate-pop {
-            animation: popSuccess 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        /* Animación de entrada para tarjeta central */
-        @keyframes floatIn {
-            0% { opacity: 0; transform: scale(0.88) translateY(10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .animate-float-in {
-            animation: floatIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        /* Movimiento dinámico de la imagen de reacción en pantalla */
-        @keyframes reactionMove {
-            0% {
-                opacity: 0;
-                transform: scale(0.45) translateY(35px) rotate(-10deg);
-            }
-            20% {
-                opacity: 1;
-                transform: scale(1.06) translateY(-10px) rotate(4deg);
-            }
-            40% {
-                transform: scale(0.98) translateY(4px) rotate(-4deg);
-            }
-            60% {
-                transform: scale(1.04) translateY(-12px) rotate(5deg);
-            }
-            80% {
-                opacity: 1;
-                transform: scale(1) translateY(-4px) rotate(-2deg);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(0.85) translateY(-28px) rotate(0deg);
-            }
-        }
-
-        .reaction-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            pointer-events: none;
+            height: 185px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .reaction-img {
-            max-width: min(46vw, 280px);
-            max-height: min(46vh, 280px);
-            object-fit: contain;
-            border-radius: 1.5rem;
-            filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.28));
-            animation: reactionMove 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        /* Línea superior (ascendentes como b, d, f, h, k, l, t) */
+        .guide-top {
+            position: absolute;
+            top: 22px;
+            left: 8%;
+            right: 8%;
+            border-top: 2px dashed #bae6fd;
+            pointer-events: none;
         }
 
-        /* Estrellas / partículas festivas */
-        .confetti-piece {
+        /* Línea media (altura x-height de minúsculas como a, c, e, o, s, v, w, z) */
+        .guide-mid {
+            position: absolute;
+            top: 84px;
+            left: 8%;
+            right: 8%;
+            border-top: 2px dashed #fbcfe8;
+            pointer-events: none;
+        }
+
+        /* Línea base sólida donde descansan las letras */
+        .guide-base {
+            position: absolute;
+            top: 146px;
+            left: 8%;
+            right: 8%;
+            border-top: 3px solid #cbd5e1;
+            pointer-events: none;
+        }
+
+        /* Etiqueta discreta de referencia */
+        .case-tag {
+            position: absolute;
+            bottom: 4px;
+            right: 14px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            text-transform: lowercase;
+        }
+
+        /* Posicionamiento exacto de la letra sobre la línea base en Playwrite ES */
+        .lower-on-sheet {
+            position: relative;
+            z-index: 2;
+            font-size: 5.5rem;
+            transform: translateY(-2px);
+        }
+
+        /* Botones táctiles 3D amigables para niños */
+        .btn-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+            touch-action: manipulation;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(5px);
+        }
+
+        /* Animación de sacudida cuando la respuesta es incorrecta */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-2deg); }
+            40% { transform: translateX(10px) rotate(2deg); }
+            60% { transform: translateX(-8px) rotate(-1deg); }
+            80% { transform: translateX(8px) rotate(1deg); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* Animación de celebración cuando la respuesta es correcta */
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.12) rotate(2deg); }
+            70% { transform: scale(0.97) rotate(-1deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-celebrate {
+            animation: celebrate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animación suave de entrada de tarjeta */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Partículas flotantes de celebración */
+        @keyframes floatStar {
+            0% { opacity: 1; transform: translateY(0) scale(0.6) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.3) rotate(180deg); }
+        }
+        .star-particle {
             position: fixed;
             pointer-events: none;
-            z-index: 50;
-            font-size: 1.8rem;
-            animation: fallAndFade 1.05s ease-out forwards;
+            font-size: 2rem;
+            z-index: 60;
+            animation: floatStar 0.9s ease-out forwards;
         }
 
-        @keyframes fallAndFade {
-            0% {
-                opacity: 1;
-                transform: translate(0, 0) scale(0.5) rotate(0deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(360deg);
-            }
+        /* ==================== IMAGEN ANIMADA DE REACCIÓN ==================== */
+        .reaction-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 70;
         }
 
-        /* Ajustes específicos para modo apaisado en celular y tablet */
-        @media (orientation: landscape) and (max-height: 540px) {
-            #menu-header {
-                margin-bottom: 0.5rem !important;
+        /* Movimiento alegre para acierto a la primera (guau.png) */
+        @keyframes reactionGuau {
+            0% { opacity: 0; transform: scale(0.35) translateY(40px) rotate(-12deg); }
+            25% { opacity: 1; transform: scale(1.15) translateY(-12px) rotate(6deg); }
+            45% { transform: scale(0.95) translateY(4px) rotate(-4deg); }
+            65% { transform: scale(1.06) translateY(-6px) rotate(3deg); }
+            85% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0.8) translateY(-25px) rotate(0deg); }
+        }
+
+        /* Movimiento de ánimo tras varios intentos (tupuedes.png) */
+        @keyframes reactionTuPuedes {
+            0% { opacity: 0; transform: scale(0.4) translateY(30px); }
+            25% { opacity: 1; transform: scale(1.08) translateY(-8px) rotate(-3deg); }
+            50% { transform: scale(1) translateY(0) rotate(3deg); }
+            75% { opacity: 1; transform: scale(1.04) translateY(-4px) rotate(-2deg); }
+            100% { opacity: 0; transform: scale(0.85) translateY(-20px) rotate(0deg); }
+        }
+
+        /* Movimiento divertido de sorpresa/error (enserio.png) */
+        @keyframes reactionEnSerio {
+            0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            20% { opacity: 1; transform: scale(1.1) rotate(-10deg); }
+            38% { transform: scale(1.05) rotate(10deg); }
+            56% { transform: scale(1.05) rotate(-8deg); }
+            74% { opacity: 1; transform: scale(1) rotate(5deg); }
+            100% { opacity: 0; transform: scale(0.75) translateY(15px) rotate(0deg); }
+        }
+
+        .anim-guau {
+            animation: reactionGuau 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .anim-tupuedes {
+            animation: reactionTuPuedes 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .anim-enserio {
+            animation: reactionEnSerio 1.05s ease-in-out forwards;
+        }
+
+        /* ==================== OPTIMIZACIÓN MODO APAISADO (LANDSCAPE) ==================== */
+        @media (orientation: landscape) and (max-height: 520px) {
+            body {
+                padding: 0.35rem 0.75rem !important;
             }
-            #menu-title {
-                font-size: 2rem !important;
+            #menu-screen {
+                justify-content: center !important;
+                gap: 0.4rem !important;
             }
-            .menu-btn-card {
-                padding: 0.75rem 1.25rem !important;
+            .menu-header {
+                margin-bottom: 0.35rem !important;
             }
-            .menu-icon-box {
-                width: 3.5rem !important;
-                height: 3.5rem !important;
-                font-size: 1.5rem !important;
+            .menu-title {
+                font-size: 1.55rem !important;
+                line-height: 1.1 !important;
+                margin-bottom: 0.15rem !important;
+            }
+            .menu-subtitle {
+                font-size: 0.9rem !important;
+            }
+            .menu-grid {
+                gap: 0.75rem !important;
+            }
+            .menu-card-btn {
+                padding: 0.65rem 0.75rem !important;
+                border-radius: 1.5rem !important;
+            }
+            .menu-card-badge {
+                width: 3.3rem !important;
+                height: 3.3rem !important;
+                margin-bottom: 0.3rem !important;
+            }
+            .menu-card-badge span {
+                font-size: 1.6rem !important;
+            }
+            .menu-card-title {
+                font-size: 1.35rem !important;
+            }
+            .menu-card-desc {
+                font-size: 0.78rem !important;
+                margin-top: 0.1rem !important;
+            }
+            .difficulty-card-btn {
+                padding: 0.65rem 0.5rem !important;
+                border-radius: 1.5rem !important;
+            }
+            .difficulty-emoji {
+                font-size: 1.75rem !important;
+                margin-bottom: 0.2rem !important;
+            }
+            .difficulty-title {
+                font-size: 1.25rem !important;
+            }
+            .difficulty-range {
+                font-size: 1rem !important;
+            }
+            #game-screen {
+                justify-content: space-between !important;
+                gap: 0.25rem !important;
+            }
+            #game-screen header {
+                padding: 0.3rem 0.75rem !important;
+                border-radius: 1.1rem !important;
+            }
+            #question-label {
+                font-size: 1.05rem !important;
             }
             #target-card {
-                min-height: 135px !important;
-                height: 36dvh !important;
-                padding: 0.5rem 1rem !important;
+                height: 122px !important;
+                max-width: 24rem !important;
+                border-width: 5px !important;
+                border-radius: 1.6rem !important;
             }
-            #options-container button {
-                padding-top: 0.85rem !important;
-                padding-bottom: 0.85rem !important;
-                font-size: 2.25rem !important;
+            .handwriting-sheet {
+                height: 112px !important;
+            }
+            .guide-top { top: 12px !important; }
+            .guide-mid { top: 50px !important; }
+            .guide-base { top: 88px !important; }
+            .lower-on-sheet {
+                font-size: 3.4rem !important;
+                transform: translateY(-2px) !important;
+            }
+            .option-btn {
+                height: 68px !important;
+                border-radius: 1.25rem !important;
+                border-bottom-width: 6px !important;
+            }
+            .option-letter-text {
+                font-size: 2.3rem !important;
+            }
+            .option-number-text {
+                font-size: 2.1rem !important;
+            }
+            .reaction-img {
+                max-height: 150px !important;
             }
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between p-2 sm:p-4">
+<body class="flex flex-col items-center justify-between px-4 py-3 sm:p-5">
 
     <!-- Contenedor flotante para la imagen animada de reacción (guau.png, tupuedes.png, enserio.png) -->
     <div id="reaction-container" class="reaction-overlay hidden" aria-hidden="true"></div>
 
     <!-- ==================== PANTALLA 1: MENÚ PRINCIPAL ==================== -->
-    <main id="menu-screen" class="w-full max-w-3xl h-full flex flex-col items-center justify-center py-1">
-
-        <!-- Encabezado -->
-        <div id="menu-header" class="text-center mb-4 sm:mb-7 animate-float-in">
-            <div class="inline-flex items-center justify-center gap-2 bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm mb-2 border-2 border-sky-200">
-                <span class="text-xl">🔊</span>
-                <span class="text-sky-700 font-extrabold text-xs sm:text-sm tracking-wide uppercase">Juego con Voz en Español</span>
-            </div>
-            <h1 id="menu-title" class="font-fredoka text-3xl sm:text-5xl font-bold text-slate-800 drop-shadow-sm leading-tight">
+    <main id="menu-screen" class="w-full max-w-3xl h-full flex flex-col items-center justify-center py-2 px-1">
+        <!-- Título Principal -->
+        <div class="menu-header text-center mb-5 sm:mb-7 animate-pop">
+            <h1 class="menu-title font-fredoka text-3xl sm:text-5xl font-bold text-indigo-700 tracking-wide drop-shadow-sm mb-1.5">
                 ¡Aprende Jugando!
             </h1>
-            <p class="text-slate-600 font-bold text-sm sm:text-lg mt-1">
-                Elige qué quieres practicar hoy:
+            <p class="menu-subtitle text-base sm:text-xl text-slate-600 font-bold">
+                Elige qué quieres practicar hoy
             </p>
         </div>
 
-        <!-- Botones principales de selección de modo (activan también la voz) -->
-        <div id="main-mode-buttons" class="w-full flex flex-col gap-4 sm:gap-6 px-2">
-
-            <!-- Botón minúsculas (muestra minúscula a lapicero arriba y alternativas en MAYÚSCULAS abajo) -->
-            <button type="button" onclick="startGame('LOWER')"
-                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_7px_0_#0F766E] border-4 border-emerald-200 flex items-center justify-between cursor-pointer group">
-                <div class="flex items-center gap-4 sm:gap-6">
-                    <div class="menu-icon-box w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold shadow-inner shrink-0">
-                        <span class="font-pencil">a</span><span class="mx-1 text-xl">→</span><span class="font-uppercase-bold">A</span>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-fredoka text-2xl sm:text-4xl font-bold">Letras minúsculas</span>
-                        <span class="block text-emerald-100 font-bold text-xs sm:text-base mt-0.5">Une la minúscula con su MAYÚSCULA</span>
-                    </div>
+        <!-- Contenedor de 2 Botones Principales: Minúsculas (con opciones Mayúsculas) y Números -->
+        <div class="menu-grid grid grid-cols-2 gap-4 sm:gap-7 w-full max-w-2xl">
+            
+            <!-- Botón 1: Letras minúsculas -> MAYÚSCULAS -->
+            <button type="button" onclick="startGame('lowercase')"
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#047857] border-4 border-emerald-300 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform gap-1.5">
+                    <span class="font-classic-lower text-3xl sm:text-4xl text-white">a</span>
+                    <span class="text-xl sm:text-2xl font-bold">→</span>
+                    <span class="font-imposing-upper text-3xl sm:text-4xl text-white">A</span>
                 </div>
-                <span class="text-2xl sm:text-4xl group-hover:translate-x-1 transition-transform">▶️</span>
+                <span class="menu-card-title font-fredoka text-2xl sm:text-4xl font-bold tracking-wider">minúsculas</span>
+                <span class="menu-card-desc text-emerald-100 font-bold text-xs sm:text-base mt-1">Busca su MAYÚSCULA</span>
             </button>
 
-            <!-- Botón NÚMEROS (abre el selector de dificultad) -->
-            <button type="button" onclick="openNumberDifficultyMenu()"
-                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_7px_0_#C2410C] border-4 border-amber-200 flex items-center justify-between cursor-pointer group">
-                <div class="flex items-center gap-4 sm:gap-6">
-                    <div class="menu-icon-box w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center font-fredoka text-xl sm:text-3xl font-bold shadow-inner shrink-0">
-                        0-100
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-fredoka text-2xl sm:text-4xl font-bold tracking-wide">Números (0 - 100)</span>
-                        <span class="block text-amber-100 font-bold text-xs sm:text-base mt-0.5">Elige un nivel y adivina el número</span>
-                    </div>
+            <!-- Botón 2: Números (abre selector de dificultad) -->
+            <button type="button" onclick="openNumberLevels()"
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#B45309] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                    <span class="font-fredoka text-3xl sm:text-4xl font-bold">123</span>
                 </div>
-                <span class="text-2xl sm:text-4xl group-hover:translate-x-1 transition-transform">▶️</span>
-            </button>
-
-        </div>
-
-        <!-- Submenú de Niveles de Dificultad para Números -->
-        <div id="difficulty-submenu" class="hidden w-full flex flex-col gap-3 sm:gap-4 px-2 animate-float-in">
-
-            <!-- Encabezado y botón Volver -->
-            <div class="flex items-center justify-between bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl border-2 border-amber-200 shadow-sm">
-                <button type="button" onclick="closeNumberDifficultyMenu()"
-                    class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow-[0_3px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm cursor-pointer">
-                    <span>⬅️</span>
-                    <span>Volver</span>
-                </button>
-                <span class="font-fredoka text-lg sm:text-2xl font-bold text-amber-700">Elige el nivel:</span>
-                <div class="w-16"></div>
-            </div>
-
-            <!-- Nivel Fácil: 0 a 20 -->
-            <button type="button" onclick="startNumberLevel(0, 20, 'Fácil')"
-                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#1D4ED8] border-4 border-sky-200 flex items-center justify-between cursor-pointer group">
-                <div class="flex items-center gap-4">
-                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
-                        🐣
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Fácil: 0 a 20</span>
-                        <span class="block text-sky-100 font-bold text-xs sm:text-sm">Primeros números (21 números)</span>
-                    </div>
-                </div>
-                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
-            </button>
-
-            <!-- Nivel Medio: 21 a 50 -->
-            <button type="button" onclick="startNumberLevel(21, 50, 'Medio')"
-                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#C2410C] border-4 border-amber-200 flex items-center justify-between cursor-pointer group">
-                <div class="flex items-center gap-4">
-                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
-                        🦊
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Medio: 21 a 50</span>
-                        <span class="block text-amber-100 font-bold text-xs sm:text-sm">Números intermedios (30 números)</span>
-                    </div>
-                </div>
-                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
-            </button>
-
-            <!-- Nivel Difícil: 51 a 100 -->
-            <button type="button" onclick="startNumberLevel(51, 100, 'Difícil')"
-                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#9F1239] border-4 border-rose-200 flex items-center justify-between cursor-pointer group">
-                <div class="flex items-center gap-4">
-                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
-                        🦁
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Difícil: 51 a 100</span>
-                        <span class="block text-rose-100 font-bold text-xs sm:text-sm">Números grandes (50 números)</span>
-                    </div>
-                </div>
-                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
+                <span class="menu-card-title font-fredoka text-2xl sm:text-4xl font-bold tracking-wider">NÚMEROS</span>
+                <span class="menu-card-desc text-amber-100 font-bold text-xs sm:text-base mt-1">Del 0 al 100</span>
             </button>
 
         </div>
     </main>
 
+    <!-- ==================== PANTALLA 1B: NIVELES DE NÚMEROS ==================== -->
+    <section id="difficulty-screen" class="hidden w-full max-w-3xl h-full flex flex-col items-center justify-center py-2 px-1">
+        <!-- Encabezado y botón volver -->
+        <div class="w-full max-w-2xl flex items-center justify-between mb-3 sm:mb-5">
+            <button type="button" onclick="returnToMenu()"
+                class="btn-3d bg-white hover:bg-slate-100 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl shadow-[0_4px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span>⬅️</span>
+                <span>Volver</span>
+            </button>
+            <h2 class="font-fredoka text-xl sm:text-4xl font-bold text-amber-600 text-center">
+                Elige el nivel de Números
+            </h2>
+            <div class="w-16 sm:w-24"></div>
+        </div>
+
+        <!-- 3 Botones de Dificultad: Fácil (0-20), Medio (21-50), Difícil (51-100) -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-6 w-full max-w-2xl">
+            
+            <!-- Nivel Fácil: 0 a 20 -->
+            <button type="button" onclick="startNumberLevel('easy')"
+                class="difficulty-card-btn btn-3d group bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#0369A1] border-4 border-sky-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="difficulty-emoji text-3xl sm:text-5xl mb-2 group-hover:scale-110 transition-transform">🌟</span>
+                <span class="difficulty-title font-fredoka text-xl sm:text-3xl font-bold">Fácil</span>
+                <span class="difficulty-range bg-white/25 px-3 py-0.5 rounded-full font-extrabold text-sm sm:text-xl mt-1.5">0 a 20</span>
+            </button>
+
+            <!-- Nivel Medio: 21 a 50 -->
+            <button type="button" onclick="startNumberLevel('medium')"
+                class="difficulty-card-btn btn-3d group bg-gradient-to-b from-violet-400 to-violet-500 hover:from-violet-500 hover:to-violet-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#5B21B6] border-4 border-violet-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="difficulty-emoji text-3xl sm:text-5xl mb-2 group-hover:scale-110 transition-transform">🚀</span>
+                <span class="difficulty-title font-fredoka text-xl sm:text-3xl font-bold">Medio</span>
+                <span class="difficulty-range bg-white/25 px-3 py-0.5 rounded-full font-extrabold text-sm sm:text-xl mt-1.5">21 a 50</span>
+            </button>
+
+            <!-- Nivel Difícil: 51 a 100 -->
+            <button type="button" onclick="startNumberLevel('hard')"
+                class="difficulty-card-btn btn-3d group bg-gradient-to-b from-rose-400 to-rose-500 hover:from-rose-500 hover:to-rose-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_0_#BE123C] border-4 border-rose-200 flex flex-col items-center justify-center cursor-pointer">
+                <span class="difficulty-emoji text-3xl sm:text-5xl mb-2 group-hover:scale-110 transition-transform">🏆</span>
+                <span class="difficulty-title font-fredoka text-xl sm:text-3xl font-bold">Difícil</span>
+                <span class="difficulty-range bg-white/25 px-3 py-0.5 rounded-full font-extrabold text-sm sm:text-xl mt-1.5">51 a 100</span>
+            </button>
+
+        </div>
+    </section>
+
     <!-- ==================== PANTALLA 2: ÁREA DE JUEGO ==================== -->
-    <section id="game-screen" class="hidden w-full max-w-4xl h-full flex flex-col justify-between py-1">
-
+    <section id="game-screen" class="hidden w-full max-w-3xl h-full flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        
         <!-- Barra Superior: Botón Menú, Progreso, Estrellas y Botón Repetir Voz -->
-        <header class="w-full flex items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-3xl shadow-md border-2 border-slate-200 shrink-0">
-
+        <header class="w-full flex items-center justify-between gap-2 bg-white/95 backdrop-blur-md px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-3xl shadow-md border-2 border-slate-200/90 shrink-0">
+            
             <!-- Botón Volver al Menú -->
             <button type="button" onclick="returnToMenu()" aria-label="Volver al menú principal"
                 class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3 py-2 sm:px-4 rounded-2xl shadow-[0_4px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
@@ -377,74 +439,93 @@
 
         </header>
 
-        <!-- Centro: Pregunta Visual y Tarjeta del Objetivo -->
-        <div class="flex-1 min-h-0 flex flex-col items-center justify-center my-2 sm:my-3">
+        <!-- Bloque Central Agrupado: Pregunta + Tarjeta Objetivo + 3 Alternativas -->
+        <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-5 sm:gap-6 px-2 sm:px-6 my-auto">
+            
+            <!-- Etiqueta de pregunta + Tarjeta del objetivo -->
+            <div class="w-full flex flex-col items-center">
+                <!-- Etiqueta de pregunta -->
+                <div class="mb-3 bg-white/95 px-6 py-1.5 rounded-full shadow-sm border-2 border-indigo-200 shrink-0">
+                    <p id="question-label" class="font-fredoka text-lg sm:text-2xl font-bold text-indigo-700 text-center">
+                        ¿Qué letra es?
+                    </p>
+                </div>
 
-            <!-- Etiqueta de pregunta -->
-            <div class="mb-2 bg-white/90 px-5 py-1 rounded-full shadow-sm border-2 border-indigo-200 shrink-0">
-                <p id="question-label" class="font-fredoka text-lg sm:text-2xl font-bold text-indigo-700 text-center">
-                    ¿Qué letra es?
-                </p>
+                <!-- Tarjeta del objetivo con margen lateral limpio en móvil -->
+                <div id="target-card" onclick="repeatQuestion()" title="Toca para volver a escuchar"
+                    class="w-[92%] sm:w-full max-w-md h-[220px] sm:h-[250px] bg-white rounded-[2.25rem] shadow-[0_14px_30px_-8px_rgba(79,70,229,0.18)] border-[6px] sm:border-8 border-indigo-200 flex items-center justify-center px-5 py-3 cursor-pointer hover:border-indigo-300 transition-colors overflow-hidden">
+                    <div id="target-display-wrapper" class="w-full h-full flex items-center justify-center">
+                        <span id="target-display" class="text-slate-800 text-center select-none">a</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Tarjeta del objetivo -->
-            <div id="target-card" onclick="repeatQuestion()" title="Toca para volver a escuchar"
-                class="w-full max-w-md flex-1 max-h-[260px] min-h-[155px] bg-white rounded-[2.25rem] shadow-xl border-8 border-indigo-200 flex items-center justify-center px-5 py-3 cursor-pointer hover:border-indigo-300 transition-colors overflow-hidden">
-                <div id="target-display-wrapper" class="w-full h-full flex items-center justify-center">
-                    <span id="target-display" class="text-slate-800 text-center select-none">a</span>
+            <!-- 3 Botones Grandes de Alternativas agrupados debajo de la tarjeta -->
+            <div class="w-[92%] sm:w-full max-w-md shrink-0">
+                <div id="options-container" class="grid grid-cols-3 gap-3 sm:gap-5 w-full">
+                    <!-- Las 3 opciones se generan dinámicamente -->
                 </div>
             </div>
 
         </div>
 
-        <!-- Parte Inferior: 3 Botones Grandes de Alternativas -->
-        <div class="w-full pb-1 sm:pb-2 shrink-0">
-            <div id="options-container" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
-                <!-- Las 3 opciones se generan dinámicamente -->
-            </div>
-        </div>
+        <!-- Espaciador inferior equilibrado para móvil -->
+        <div class="h-1 sm:h-2 shrink-0"></div>
 
     </section>
 
+    <!-- ==================== MODAL DE VUELTA COMPLETADA ==================== -->
+    <div id="round-banner" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-amber-300 animate-pop">
+            <div class="text-5xl sm:text-6xl mb-3">🏆🎉</div>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-indigo-700 mb-2">¡Completaste toda la vuelta!</h2>
+            <p class="text-slate-600 font-bold text-base sm:text-lg mb-5">¡Qué gran trabajo! Empecemos una nueva ronda mezclada.</p>
+            <button type="button" onclick="closeRoundBanner()"
+                class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka text-xl sm:text-2xl font-bold py-3 rounded-2xl shadow-[0_6px_0_#047857] border-2 border-emerald-300 cursor-pointer">
+                ¡Seguir Jugando! 🚀
+            </button>
+        </div>
+    </div>
+
     <script>
-        /**
-         * ============================================================================
-         * BLOQUEO DE ZOOM POR DOBLE TOQUE Y PELLIZCO EN PANTALLAS TÁCTILES
-         * ============================================================================
-         */
-        let lastTouchEndTime = 0;
+        /* ==================== BLOQUEO DE ZOOM TÁCTIL (DOBLE TOQUE Y PELLIZCO) ==================== */
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        }, { passive: false });
 
-        document.addEventListener('touchend', function (event) {
+        document.addEventListener('gesturechange', function (e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('gestureend', function (e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchstart', function (e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (e) {
             const now = Date.now();
-            if (now - lastTouchEndTime <= 300) {
-                event.preventDefault();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
             }
-            lastTouchEndTime = now;
+            lastTouchEnd = now;
         }, { passive: false });
 
-        document.addEventListener('touchmove', function (event) {
-            if (event.touches && event.touches.length > 1) {
-                event.preventDefault();
-            }
-        }, { passive: false });
+        /* ==================== DATOS DEL JUEGO ==================== */
 
-        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (gestureName) {
-            document.addEventListener(gestureName, function (event) {
-                event.preventDefault();
-            }, { passive: false });
-        });
-
-        /**
-         * ============================================================================
-         * ABECEDARIO ESPAÑOL (27 LETRAS) Y PRONUNCIACIÓN FONÉTICA
-         * ============================================================================
-         */
+        // 27 letras del abecedario español en minúsculas
         const SPANISH_ALPHABET_LOWER = [
             'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
             'j', 'k', 'l', 'm', 'n', 'ñ', 'o', 'p', 'q',
             'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
         ];
 
+        // Pronunciación fonética clara en español para cada letra
         const LETTER_PRONUNCIATION = {
             'a': 'a',
             'b': 'be',
@@ -464,45 +545,30 @@
             'o': 'o',
             'p': 'pe',
             'q': 'cu',
-            'r': 'ere',
+            'r': 'erre',
             's': 'ese',
             't': 'te',
             'u': 'u',
             'v': 'uve',
-            'w': 'doble uve',
+            'w': 'uve doble',
             'x': 'equis',
             'y': 'ye',
             'z': 'zeta'
         };
 
-        // Letras minúsculas bajas (sin astas ascendentes/descendentes) para ajustar su altura sobre el renglón medio
-        const SHORT_LOWERCASE_LETTERS = new Set(['a', 'c', 'e', 'i', 'm', 'n', 'ñ', 'o', 'r', 's', 'u', 'v', 'w', 'x', 'z']);
-
         /**
-         * Baraja un arreglo usando el algoritmo Fisher-Yates sin mutar el original.
-         */
-        function shuffleArray(array) {
-            const copy = [...array];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        /**
-         * Convierte cualquier número entero del 0 al 100 a su escritura exacta en español.
+         * Convierte un número entero del 0 al 100 a su escritura en español.
          */
         function numberToSpanishText(num) {
             if (num === 0) return 'cero';
             if (num === 100) return 'cien';
 
-            const units = [
+            const unidades = [
                 '', 'uno', 'dos', 'tres', 'cuatro', 'cinco',
                 'seis', 'siete', 'ocho', 'nueve'
             ];
 
-            const specials = {
+            const especiales = {
                 10: 'diez',
                 11: 'once',
                 12: 'doce',
@@ -525,77 +591,130 @@
                 29: 'veintinueve'
             };
 
-            if (num < 10) return units[num];
-            if (specials[num]) return specials[num];
+            if (especiales[num]) {
+                return especiales[num];
+            }
 
-            const tens = {
-                3: 'treinta',
-                4: 'cuarenta',
-                5: 'cincuenta',
-                6: 'sesenta',
-                7: 'setenta',
-                8: 'ochenta',
-                9: 'noventa'
+            const decenas = [
+                '', '', '', 'treinta', 'cuarenta', 'cincuenta',
+                'sesenta', 'setenta', 'ochenta', 'noventa'
+            ];
+
+            const d = Math.floor(num / 10);
+            const u = num % 10;
+
+            if (u === 0) {
+                return decenas[d];
+            }
+            return `${decenas[d]} y ${unidades[u]}`;
+        }
+
+        /* ==================== ESTADO GLOBAL DEL JUEGO ==================== */
+        let gameMode = null;          // 'lowercase' | 'numbers'
+        let numberDifficulty = 'easy'; // 'easy' (0-20) | 'medium' (21-50) | 'hard' (51-100)
+        let deck = [];                // Mazo barajado del ciclo actual
+        let currentIndex = 0;         // Índice de la pregunta actual dentro del ciclo
+        let currentTarget = null;     // Elemento actual (letra minúscula o número)
+        let score = 0;                // Contador de aciertos acumulados
+        let isTransitioning = false;  // Bloquea toques repetidos durante celebración
+        let hasMadeMistake = false;   // Rastrea si el niño falló en la pregunta actual
+        let spanishVoice = null;      // Voz en español seleccionada del sistema
+        let reactionTimeout = null;   // Temporizador para ocultar la imagen animada
+
+        // Colores amigables para los 3 botones de alternativas
+        const OPTION_STYLES = [
+            {
+                bg: 'bg-white hover:bg-sky-50',
+                border: 'border-sky-400',
+                shadow: 'shadow-[0_6px_0_#38BDF8]',
+                text: 'text-slate-800'
+            },
+            {
+                bg: 'bg-white hover:bg-purple-50',
+                border: 'border-purple-400',
+                shadow: 'shadow-[0_6px_0_#C084FC]',
+                text: 'text-slate-800'
+            },
+            {
+                bg: 'bg-white hover:bg-amber-50',
+                border: 'border-amber-400',
+                shadow: 'shadow-[0_6px_0_#FBBF24]',
+                text: 'text-slate-800'
+            }
+        ];
+
+        /* ==================== IMÁGENES ANIMADAS DE REACCIÓN ==================== */
+
+        /**
+         * Muestra centrada y animada una de las imágenes del repositorio:
+         * - 'guau.png' (acierto a la primera)
+         * - 'tupuedes.png' (acierto tras varios intentos)
+         * - 'enserio.png' (respuesta incorrecta)
+         */
+        function showReactionImage(type) {
+            const container = document.getElementById('reaction-container');
+            if (!container) return;
+
+            if (reactionTimeout) {
+                clearTimeout(reactionTimeout);
+                reactionTimeout = null;
+            }
+
+            const config = {
+                guau: {
+                    src: 'guau.png',
+                    alt: '¡Guau!',
+                    animClass: 'anim-guau',
+                    duration: 1250
+                },
+                tupuedes: {
+                    src: 'tupuedes.png',
+                    alt: '¡Tú puedes!',
+                    animClass: 'anim-tupuedes',
+                    duration: 1250
+                },
+                enserio: {
+                    src: 'enserio.png',
+                    alt: '¿En serio?',
+                    animClass: 'anim-enserio',
+                    duration: 1050
+                }
+            }[type];
+
+            if (!config) return;
+
+            container.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = config.src;
+            img.alt = config.alt;
+            img.className = `reaction-img max-h-[210px] sm:max-h-[260px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.28)] ${config.animClass}`;
+            img.onerror = () => {
+                container.classList.add('hidden');
             };
 
-            const tenDigit = Math.floor(num / 10);
-            const unitDigit = num % 10;
+            container.appendChild(img);
+            container.classList.remove('hidden');
 
-            if (unitDigit === 0) {
-                return tens[tenDigit];
-            }
-            return `${tens[tenDigit]} y ${units[unitDigit]}`;
+            reactionTimeout = setTimeout(() => {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+            }, config.duration);
         }
 
-        /**
-         * Genera un arreglo de números enteros consecutivos desde min hasta max (inclusive).
-         */
-        function createNumberRange(min, max) {
-            return Array.from({ length: max - min + 1 }, (_, index) => min + index);
-        }
+        /* ==================== SÍNTESIS DE VOZ (WEB SPEECH API) ==================== */
 
-        /**
-         * ============================================================================
-         * ESTADO GLOBAL DEL JUEGO Y SÍNTESIS DE VOZ (WEB SPEECH API)
-         * ============================================================================
-         */
-        let gameState = {
-            mode: null,             // 'LOWER' | 'NUMBERS'
-            numberRange: { min: 0, max: 20, label: 'Fácil' },
-            fullPool: [],
-            shuffledQueue: [],
-            currentIndex: 0,
-            currentTarget: null,
-            wrongAttempts: 0,       // Intentos fallidos en la pregunta actual
-            score: 0,
-            isTransitioning: false,
-            spanishVoice: null
-        };
-
-        let nextRoundTimer = null;
-        let reactionTimer = null;
-
-        /**
-         * Selecciona la mejor voz en español disponible en el dispositivo.
-         */
         function loadSpanishVoice() {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices();
             if (!voices || voices.length === 0) return;
 
-            const preferredLangs = ['es-PE', 'es-419', 'es-MX', 'es-US', 'es-ES'];
-            for (const lang of preferredLangs) {
-                const match = voices.find(v => v.lang && v.lang.toLowerCase() === lang.toLowerCase());
-                if (match) {
-                    gameState.spanishVoice = match;
-                    return;
-                }
-            }
-
-            const anySpanish = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
-            if (anySpanish) {
-                gameState.spanishVoice = anySpanish;
-            }
+            spanishVoice =
+                voices.find(v => v.lang === 'es-PE') ||
+                voices.find(v => v.lang === 'es-419') ||
+                voices.find(v => v.lang === 'es-MX') ||
+                voices.find(v => v.lang === 'es-ES') ||
+                voices.find(v => v.lang.toLowerCase().startsWith('es')) ||
+                null;
         }
 
         if ('speechSynthesis' in window) {
@@ -603,384 +722,328 @@
             window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
         }
 
-        /**
-         * Reproduce texto en español mediante Web Speech API con manejo seguro de errores.
-         */
-        function speakText(text, options = {}) {
-            const { rate = 0.95, pitch = 1.1, onEnd = null } = options;
-
+        function speakText(text, onEndCallback = null) {
             if (!('speechSynthesis' in window)) {
-                if (typeof onEnd === 'function') onEnd();
+                if (onEndCallback) setTimeout(onEndCallback, 500);
                 return;
             }
 
             try {
                 window.speechSynthesis.cancel();
-
                 const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'es-ES';
-                utterance.rate = rate;
-                utterance.pitch = pitch;
-
-                if (!gameState.spanishVoice) {
-                    loadSpanishVoice();
+                if (spanishVoice) {
+                    utterance.voice = spanishVoice;
                 }
-                if (gameState.spanishVoice) {
-                    utterance.voice = gameState.spanishVoice;
+                utterance.lang = spanishVoice ? spanishVoice.lang : 'es-ES';
+                utterance.rate = 0.92;
+                utterance.pitch = 1.1;
+                utterance.volume = 1.0;
+
+                if (onEndCallback) {
+                    let callbackFired = false;
+                    const safeCallback = () => {
+                        if (!callbackFired) {
+                            callbackFired = true;
+                            onEndCallback();
+                        }
+                    };
+                    utterance.onend = safeCallback;
+                    utterance.onerror = safeCallback;
+                    setTimeout(safeCallback, Math.max(1600, text.length * 115));
                 }
-
-                let finished = false;
-                const finishOnce = () => {
-                    if (finished) return;
-                    finished = true;
-                    if (typeof onEnd === 'function') onEnd();
-                };
-
-                utterance.onend = finishOnce;
-                utterance.onerror = finishOnce;
 
                 window.speechSynthesis.speak(utterance);
-            } catch (error) {
-                if (typeof onEnd === 'function') onEnd();
+            } catch (err) {
+                if (onEndCallback) setTimeout(onEndCallback, 500);
             }
         }
 
-        /**
-         * Muestra una imagen moviéndose desde el repositorio ('guau.png', 'tupuedes.png', 'enserio.png')
-         * con respaldo visual amigable si el archivo no está presente en el entorno actual.
-         */
-        function showAnimatedReactionImage(filename, fallbackEmoji) {
-            const container = document.getElementById('reaction-container');
-            if (!container) return;
+        /* ==================== LÓGICA DE BARAJADO Y CICLOS ==================== */
 
-            if (reactionTimer) {
-                clearTimeout(reactionTimer);
-                reactionTimer = null;
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
-
-            container.innerHTML = '';
-            container.classList.remove('hidden');
-
-            const img = document.createElement('img');
-            img.src = filename;
-            img.alt = filename.replace('.png', '');
-            img.className = 'reaction-img';
-
-            // Respaldo automático si el archivo local aún no existe en la carpeta
-            img.onerror = function () {
-                img.onerror = null;
-                const fallbackBox = document.createElement('div');
-                fallbackBox.className = 'reaction-img bg-white/95 border-4 border-amber-300 px-6 py-4 flex flex-col items-center justify-center gap-1';
-                fallbackBox.innerHTML = `<span class="text-6xl">${fallbackEmoji}</span><span class="font-fredoka font-bold text-slate-700 text-lg">${filename}</span>`;
-                container.innerHTML = '';
-                container.appendChild(fallbackBox);
-            };
-
-            container.appendChild(img);
-
-            reactionTimer = setTimeout(() => {
-                container.classList.add('hidden');
-                container.innerHTML = '';
-            }, 1450);
+            return copy;
         }
 
-        /**
-         * Muestra el submenú de dificultad para los números y activa la voz.
-         */
-        function openNumberDifficultyMenu() {
-            loadSpanishVoice();
-            document.getElementById('main-mode-buttons').classList.add('hidden');
-            document.getElementById('difficulty-submenu').classList.remove('hidden');
-            speakText('Elige un nivel de números', { rate: 0.95, pitch: 1.1 });
-        }
-
-        /**
-         * Vuelve desde el submenú de dificultad al menú principal de 2 botones.
-         */
-        function closeNumberDifficultyMenu() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
+        function getNumberPoolByDifficulty() {
+            let min = 0;
+            let max = 20;
+            if (numberDifficulty === 'medium') {
+                min = 21;
+                max = 50;
+            } else if (numberDifficulty === 'hard') {
+                min = 51;
+                max = 100;
             }
-            document.getElementById('difficulty-submenu').classList.add('hidden');
-            document.getElementById('main-mode-buttons').classList.remove('hidden');
+            const pool = [];
+            for (let n = min; n <= max; n++) {
+                pool.push(n);
+            }
+            return pool;
         }
 
-        /**
-         * Inicia un nivel específico de números (Fácil 0-20, Medio 21-50, Difícil 51-100).
-         */
-        function startNumberLevel(min, max, label) {
-            gameState.numberRange = { min, max, label };
-            startGame('NUMBERS');
-        }
-
-        /**
-         * Inicia el modo seleccionado al tocar uno de los botones del menú.
-         */
-        function startGame(mode) {
-            loadSpanishVoice();
-
-            gameState.mode = mode;
-            gameState.score = 0;
-            gameState.currentIndex = 0;
-            gameState.wrongAttempts = 0;
-            gameState.isTransitioning = false;
-
-            if (mode === 'LOWER') {
-                gameState.fullPool = [...SPANISH_ALPHABET_LOWER];
+        function buildNewDeck() {
+            if (gameMode === 'lowercase') {
+                deck = shuffleArray(SPANISH_ALPHABET_LOWER);
             } else {
-                const { min, max } = gameState.numberRange;
-                gameState.fullPool = createNumberRange(min, max);
+                deck = shuffleArray(getNumberPoolByDifficulty());
+            }
+            currentIndex = 0;
+        }
+
+        function generateAlternatives(correctItem) {
+            let pool = [];
+            if (gameMode === 'lowercase') {
+                pool = SPANISH_ALPHABET_LOWER.filter(item => item !== correctItem);
+            } else {
+                pool = getNumberPoolByDifficulty().filter(item => item !== correctItem);
             }
 
-            gameState.shuffledQueue = shuffleArray(gameState.fullPool);
+            const distractors = shuffleArray(pool).slice(0, 2);
+            return shuffleArray([correctItem, ...distractors]);
+        }
+
+        /* ==================== NAVEGACIÓN Y CONTROL DE PANTALLAS ==================== */
+
+        function openNumberLevels() {
+            loadSpanishVoice();
+            speakText('Elige el nivel de dificultad');
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('difficulty-screen').classList.remove('hidden');
+        }
+
+        function startNumberLevel(difficulty) {
+            numberDifficulty = difficulty;
+            startGame('numbers');
+        }
+
+        function startGame(mode) {
+            gameMode = mode;
+            score = 0;
+            isTransitioning = false;
+            hasMadeMistake = false;
             document.getElementById('score-text').textContent = '0';
 
+            loadSpanishVoice();
+
             document.getElementById('menu-screen').classList.add('hidden');
-            document.getElementById('difficulty-submenu').classList.add('hidden');
-            document.getElementById('main-mode-buttons').classList.remove('hidden');
+            document.getElementById('difficulty-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
 
-            loadNextQuestion();
+            buildNewDeck();
+            renderQuestion(true);
         }
 
-        /**
-         * Vuelve al menú principal y detiene cualquier audio o temporizador activo.
-         */
         function returnToMenu() {
-            if (nextRoundTimer) {
-                clearTimeout(nextRoundTimer);
-                nextRoundTimer = null;
-            }
-            if (reactionTimer) {
-                clearTimeout(reactionTimer);
-                reactionTimer = null;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
             }
             const reactionContainer = document.getElementById('reaction-container');
             if (reactionContainer) {
                 reactionContainer.classList.add('hidden');
                 reactionContainer.innerHTML = '';
             }
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            gameState.isTransitioning = false;
+            document.getElementById('round-banner').classList.add('hidden');
             document.getElementById('game-screen').classList.add('hidden');
-            document.getElementById('difficulty-submenu').classList.add('hidden');
-            document.getElementById('main-mode-buttons').classList.remove('hidden');
+            document.getElementById('difficulty-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.remove('hidden');
         }
 
-        /**
-         * Carga la siguiente pregunta del ciclo aleatorio sin repetición.
-         */
-        function loadNextQuestion() {
-            gameState.isTransitioning = false;
-            gameState.wrongAttempts = 0;
-
-            if (gameState.currentIndex >= gameState.shuffledQueue.length) {
-                gameState.shuffledQueue = shuffleArray(gameState.fullPool);
-                gameState.currentIndex = 0;
-
-                const targetCard = document.getElementById('target-card');
-                spawnCelebrationStars(targetCard);
-            }
-
-            gameState.currentTarget = gameState.shuffledQueue[gameState.currentIndex];
-
-            const total = gameState.fullPool.length;
-            const currentNumberInCycle = gameState.currentIndex + 1;
-            document.getElementById('progress-text').textContent = `${currentNumberInCycle} / ${total}`;
-
-            renderTargetCard();
-            renderOptions();
-            askCurrentQuestionVoice();
+        function closeRoundBanner() {
+            document.getElementById('round-banner').classList.add('hidden');
+            buildNewDeck();
+            renderQuestion(true);
         }
 
-        /**
-         * Renderiza el contenido central según el modo de juego.
-         */
-        function renderTargetCard() {
-            const wrapper = document.getElementById('target-display-wrapper');
+        function repeatQuestion() {
+            if (isTransitioning) return;
+            const questionPhrase = gameMode === 'numbers' ? '¿Qué número es?' : '¿Qué letra es?';
+            speakText(questionPhrase);
+
+            const card = document.getElementById('target-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+        }
+
+        /* ==================== RENDERIZADO DE PREGUNTA Y OPCIONES ==================== */
+
+        function renderQuestion(shouldSpeakQuestion = true) {
+            isTransitioning = false;
+            hasMadeMistake = false;
+            currentTarget = deck[currentIndex];
+
+            const total = deck.length;
+            document.getElementById('progress-text').textContent = `${currentIndex + 1} / ${total}`;
+
             const questionLabel = document.getElementById('question-label');
+            const targetWrapper = document.getElementById('target-display-wrapper');
             const targetCard = document.getElementById('target-card');
 
-            targetCard.classList.remove('animate-float-in');
+            targetCard.classList.remove('animate-celebrate', 'animate-pop');
             void targetCard.offsetWidth;
-            targetCard.classList.add('animate-float-in');
+            targetCard.classList.add('animate-pop');
 
-            if (gameState.mode === 'LOWER') {
+            if (gameMode === 'lowercase') {
                 questionLabel.textContent = '¿Qué letra es?';
-                const letter = String(gameState.currentTarget);
-                const isShort = SHORT_LOWERCASE_LETTERS.has(letter);
-                const sizeClass = isShort
-                    ? 'text-[4.2rem] sm:text-[5.5rem]'
-                    : 'text-[5.5rem] sm:text-[7.2rem]';
 
-                wrapper.innerHTML = `
-                    <div class="handwriting-guide">
+                // Pauta caligráfica escolar de 3 líneas con tipografía Playwrite ES
+                targetWrapper.innerHTML = `
+                    <div class="handwriting-sheet">
                         <div class="guide-top"></div>
-                        <div class="guide-middle"></div>
-                        <div class="guide-baseline"></div>
-                        <span id="target-display" class="font-pencil text-slate-800 text-center select-none leading-none pb-[16%] ${sizeClass}">${letter}</span>
+                        <div class="guide-mid"></div>
+                        <div class="guide-base"></div>
+                        <span id="target-display" class="font-classic-lower lower-on-sheet select-none">${currentTarget}</span>
+                        <span class="case-tag">minúscula</span>
                     </div>
                 `;
             } else {
                 questionLabel.textContent = '¿Qué número es?';
-                const numberWord = numberToSpanishText(gameState.currentTarget);
-                let wordSizeClass = 'text-4xl sm:text-6xl';
+                const numberWord = numberToSpanishText(currentTarget);
 
-                if (numberWord.length <= 7) {
-                    wordSizeClass = 'text-5xl sm:text-7xl';
-                } else if (numberWord.length > 13) {
-                    wordSizeClass = 'text-3xl sm:text-5xl';
+                let textSizeClass = 'text-4xl sm:text-6xl';
+                if (numberWord.length > 16) {
+                    textSizeClass = 'text-2xl sm:text-4xl';
+                } else if (numberWord.length > 10) {
+                    textSizeClass = 'text-3xl sm:text-5xl';
                 }
 
-                wrapper.innerHTML = `
-                    <span id="target-display" class="font-fredoka font-bold text-slate-800 text-center select-none leading-tight ${wordSizeClass}">${numberWord}</span>
+                targetWrapper.innerHTML = `
+                    <span id="target-display" class="font-fredoka font-bold tracking-wide text-slate-800 text-center select-none leading-tight px-2 ${textSizeClass}">
+                        ${numberWord}
+                    </span>
                 `;
             }
-        }
 
-        /**
-         * Genera 3 botones con alternativas: 1 correcta y 2 distractores aleatorios distintos.
-         */
-        function renderOptions() {
-            const container = document.getElementById('options-container');
-            container.innerHTML = '';
+            // Generar las 3 alternativas
+            const alternatives = generateAlternatives(currentTarget);
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
 
-            const distractorsPool = gameState.fullPool.filter(item => item !== gameState.currentTarget);
-            const shuffledDistractors = shuffleArray(distractorsPool);
-            const selectedDistractors = shuffledDistractors.slice(0, 2);
-
-            const choices = shuffleArray([gameState.currentTarget, ...selectedDistractors]);
-
-            const buttonColors = [
-                'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_7px_0_#7DD3FC]',
-                'bg-white hover:bg-violet-50 border-violet-300 text-slate-800 shadow-[0_7px_0_#C4B5FD]',
-                'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-[0_7px_0_#FCD34D]'
-            ];
-
-            choices.forEach((choice, idx) => {
+            alternatives.forEach((optionValue, idx) => {
+                const style = OPTION_STYLES[idx % OPTION_STYLES.length];
                 const btn = document.createElement('button');
                 btn.type = 'button';
 
-                const isLowerMode = gameState.mode === 'LOWER';
-                btn.textContent = isLowerMode ? String(choice).toUpperCase() : choice;
+                // En minúsculas las opciones van en MAYÚSCULAS gruesas; en números en cifras
+                const displayOption = gameMode === 'lowercase'
+                    ? String(optionValue).toUpperCase()
+                    : String(optionValue);
 
-                const fontClass = isLowerMode ? 'font-uppercase-bold' : 'font-fredoka font-bold';
-                btn.className = `btn-3d ${buttonColors[idx]} ${fontClass} border-4 rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center cursor-pointer select-none`;
+                const optionFontClass = gameMode === 'lowercase'
+                    ? 'font-imposing-upper option-letter-text text-5xl sm:text-7xl'
+                    : 'font-fredoka font-bold option-number-text text-4xl sm:text-6xl';
 
-                btn.onclick = () => handleOptionClick(choice, btn);
-                container.appendChild(btn);
+                btn.className = `option-btn btn-3d ${style.bg} ${style.border} ${style.shadow} ${style.text} border-4 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center relative cursor-pointer px-2`;
+
+                if (gameMode === 'lowercase') {
+                    btn.innerHTML = `
+                        <span class="${optionFontClass}">${displayOption}</span>
+                        <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-400 mt-1">MAYÚSCULA</span>
+                    `;
+                } else {
+                    btn.innerHTML = `<span class="${optionFontClass}">${displayOption}</span>`;
+                }
+
+                btn.addEventListener('click', () => handleOptionClick(btn, optionValue));
+                optionsContainer.appendChild(btn);
             });
-        }
 
-        /**
-         * Reproduce por voz la pregunta correspondiente al modo actual.
-         */
-        function askCurrentQuestionVoice() {
-            if (gameState.mode === 'LOWER') {
-                speakText('¿Qué letra es?', { rate: 0.95, pitch: 1.1 });
-            } else {
-                speakText('¿Qué número es?', { rate: 0.95, pitch: 1.1 });
+            if (shouldSpeakQuestion) {
+                const questionPhrase = gameMode === 'numbers' ? '¿Qué número es?' : '¿Qué letra es?';
+                speakText(questionPhrase);
             }
         }
 
-        /**
-         * Repite la pregunta actual al tocar el altavoz o la tarjeta central.
-         */
-        function repeatQuestion() {
-            if (gameState.isTransitioning) return;
-            askCurrentQuestionVoice();
-        }
+        /* ==================== MANEJO DE RESPUESTAS ==================== */
 
-        /**
-         * Maneja los intentos del niño:
-         * - Incorrecta: dice "No", bloquea el botón y muestra 'enserio.png' moviéndose.
-         * - Correcta a la primera: muestra 'guau.png' moviéndose, lee la letra/número y dice "¡Correcto!".
-         * - Correcta tras varios intentos: muestra 'tupuedes.png' moviéndose, lee la letra/número y dice "¡Correcto!".
-         */
-        function handleOptionClick(selectedValue, buttonElement) {
-            if (gameState.isTransitioning || buttonElement.disabled) return;
+        function handleOptionClick(buttonElement, selectedValue) {
+            if (isTransitioning || buttonElement.disabled) return;
 
-            if (selectedValue === gameState.currentTarget) {
-                gameState.isTransitioning = true;
-                gameState.score += 1;
-                document.getElementById('score-text').textContent = gameState.score;
+            if (selectedValue === currentTarget) {
+                // ===== RESPUESTA CORRECTA =====
+                isTransitioning = true;
+                score += 1;
+                document.getElementById('score-text').textContent = score;
+
+                // Mostrar imagen animada según si acertó a la primera o tras varios intentos
+                if (!hasMadeMistake) {
+                    showReactionImage('guau');
+                } else {
+                    showReactionImage('tupuedes');
+                }
 
                 const allButtons = document.querySelectorAll('#options-container button');
-                allButtons.forEach(b => b.disabled = true);
+                allButtons.forEach(b => (b.disabled = true));
 
-                const fontClass = gameState.mode === 'LOWER' ? 'font-uppercase-bold' : 'font-fredoka font-bold';
-                buttonElement.className = `btn-3d bg-emerald-500 border-4 border-emerald-200 text-white ${fontClass} rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center shadow-[0_7px_0_#047857] animate-pop`;
+                buttonElement.className =
+                    'option-btn bg-emerald-400 border-4 border-emerald-200 shadow-[0_6px_0_#047857] text-white rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-2 animate-celebrate';
+
+                const targetCard = document.getElementById('target-card');
+                targetCard.classList.add('animate-celebrate');
 
                 spawnCelebrationStars(buttonElement);
 
-                // Mostrar imagen animada según si acertó a la primera o tras varios intentos
-                if (gameState.wrongAttempts === 0) {
-                    showAnimatedReactionImage('guau.png', '🤩');
-                } else {
-                    showAnimatedReactionImage('tupuedes.png', '💪');
-                }
+                const spokenItem = gameMode === 'numbers'
+                    ? numberToSpanishText(currentTarget)
+                    : LETTER_PRONUNCIATION[currentTarget];
 
-                let spokenTarget = '';
-                if (gameState.mode === 'LOWER') {
-                    const lowerKey = String(gameState.currentTarget).toLowerCase();
-                    spokenTarget = LETTER_PRONUNCIATION[lowerKey] || gameState.currentTarget;
-                } else {
-                    spokenTarget = numberToSpanishText(gameState.currentTarget);
-                }
-
-                const praisePhrase = `${spokenTarget}... ¡Correcto!`;
-
-                speakText(praisePhrase, {
-                    rate: 0.92,
-                    pitch: 1.15,
-                    onEnd: () => {
-                        nextRoundTimer = setTimeout(() => {
-                            gameState.currentIndex += 1;
-                            loadNextQuestion();
-                        }, 350);
-                    }
+                speakText(`${spokenItem}. ¡Correcto!`, () => {
+                    advanceToNextQuestion();
                 });
+
             } else {
-                gameState.wrongAttempts += 1;
+                // ===== RESPUESTA INCORRECTA =====
+                hasMadeMistake = true;
                 buttonElement.disabled = true;
 
-                const fontClass = gameState.mode === 'LOWER' ? 'font-uppercase-bold' : 'font-fredoka font-bold';
-                buttonElement.className = `bg-rose-500 border-4 border-rose-300 text-white ${fontClass} rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center shadow-[0_4px_0_#BE123C] opacity-85 cursor-not-allowed animate-shake`;
+                // Mostrar imagen animada de error
+                showReactionImage('enserio');
 
-                showAnimatedReactionImage('enserio.png', '😮');
-                speakText('No', { rate: 0.95, pitch: 0.95 });
+                buttonElement.classList.remove('animate-shake');
+                void buttonElement.offsetWidth;
+                buttonElement.className =
+                    'option-btn bg-rose-100 border-4 border-rose-300 shadow-none text-rose-400 opacity-65 rounded-3xl h-24 sm:h-32 flex flex-col items-center justify-center px-2 animate-shake cursor-not-allowed';
+
+                speakText('No');
             }
         }
 
-        /**
-         * Genera estrellas y emojis festivos alrededor del botón correcto.
-         */
-        function spawnCelebrationStars(element) {
-            const rect = element.getBoundingClientRect();
+        function advanceToNextQuestion() {
+            currentIndex += 1;
+
+            if (currentIndex >= deck.length) {
+                document.getElementById('round-banner').classList.remove('hidden');
+                speakText('¡Felicidades! Completaste toda la vuelta.');
+            } else {
+                renderQuestion(true);
+            }
+        }
+
+        function spawnCelebrationStars(originElement) {
+            const rect = originElement.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
-            const icons = ['⭐', '🌟', '✨', '🎉'];
+            const emojis = ['⭐', '🌟', '✨', '🎈'];
 
-            for (let i = 0; i < 8; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'confetti-piece';
-                particle.textContent = icons[i % icons.length];
+            for (let i = 0; i < 6; i++) {
+                const star = document.createElement('span');
+                star.textContent = emojis[i % emojis.length];
+                star.className = 'star-particle';
+                const offsetX = (Math.random() - 0.5) * 120;
+                const offsetY = (Math.random() - 0.5) * 40;
+                star.style.left = `${centerX + offsetX}px`;
+                star.style.top = `${centerY + offsetY}px`;
+                document.body.appendChild(star);
 
-                const angle = (Math.PI * 2 * i) / 8;
-                const distance = 65 + Math.random() * 55;
-                const tx = Math.cos(angle) * distance;
-                const ty = Math.sin(angle) * distance - 25;
-
-                particle.style.left = `${centerX - 16}px`;
-                particle.style.top = `${centerY - 16}px`;
-                particle.style.setProperty('--tx', `${tx}px`);
-                particle.style.setProperty('--ty', `${ty}px`);
-
-                document.body.appendChild(particle);
-                setTimeout(() => particle.remove(), 1050);
+                setTimeout(() => {
+                    star.remove();
+                }, 950);
             }
         }
     </script>
