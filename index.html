@@ -568,6 +568,10 @@
                 'seis', 'siete', 'ocho', 'nueve'
             ];
 
+            if (num >= 1 && num <= 9) {
+                return unidades[num];
+            }
+
             const especiales = {
                 10: 'diez',
                 11: 'once',
