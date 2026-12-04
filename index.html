@@ -1,1104 +1,988 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mini Dota 2 - Un Solo Archivo</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body {
-    background: #0d1117;
-    color: #e6edf3;
-    font-family: system-ui, -apple-system, sans-serif;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-  }
-  #game-container {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    cursor: crosshair;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  /* HUD Inferior estilo MOBA */
-  #hud {
-    height: 115px;
-    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
-    border-top: 2px solid #30363d;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    gap: 15px;
-    z-index: 10;
-  }
-  .stats-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 210px;
-  }
-  .hero-header {
-    display: flex;
-    justify-content: space-between;
-    font-weight: bold;
-    font-size: 14px;
-    color: #58a6ff;
-  }
-  .bar-wrap {
-    width: 100%;
-    height: 18px;
-    background: #21262d;
-    border-radius: 4px;
-    overflow: hidden;
-    position: relative;
-    border: 1px solid #30363d;
-  }
-  .bar-fill {
-    height: 100%;
-    transition: width 0.1s;
-  }
-  #hp-bar { background: linear-gradient(90deg, #238636, #3fb950); width: 100%; }
-  #mp-bar { background: linear-gradient(90deg, #1f6feb, #58a6ff); width: 100%; }
-  .bar-text {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: bold;
-    text-shadow: 1px 1px 2px #000;
-  }
-  /* Habilidades */
-  .skills-panel {
-    display: flex;
-    gap: 10px;
-  }
-  .skill-btn {
-    width: 68px;
-    height: 68px;
-    background: #21262d;
-    border: 2px solid #484f58;
-    border-radius: 8px;
-    position: relative;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.08s, border-color 0.2s;
-  }
-  .skill-btn:hover { border-color: #58a6ff; }
-  .skill-btn:active { transform: scale(0.95); }
-  .skill-key {
-    position: absolute;
-    top: 3px;
-    left: 5px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #8b949e;
-  }
-  .skill-mana {
-    position: absolute;
-    bottom: 2px;
-    right: 4px;
-    font-size: 10px;
-    color: #58a6ff;
-  }
-  .skill-icon { font-size: 24px; }
-  .skill-cd {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: bold;
-    color: #fff;
-    border-radius: 6px;
-  }
-  /* Tienda y Oro */
-  .shop-panel {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .gold-box {
-    background: #21262d;
-    border: 1px solid #d29922;
-    color: #e3b341;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-weight: bold;
-    font-size: 15px;
-    text-align: center;
-  }
-  .item-btn {
-    background: #161b22;
-    border: 1px solid #30363d;
-    color: #c9d1d9;
-    padding: 6px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-  .item-btn:hover { border-color: #e3b341; background: #21262d; }
-  .item-cost { color: #e3b341; font-weight: bold; font-size: 11px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Aprende Letras y Números</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes: Playwrite ES (escritura escolar a lapicero), Montserrat Black (MAYÚSCULAS gruesas), Fredoka y Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@900&family=Nunito:wght@700;800;900&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
 
-  /* Top Info & Overlay */
-  #top-bar {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(13, 17, 23, 0.85);
-    border: 1px solid #30363d;
-    padding: 6px 18px;
-    border-radius: 20px;
-    display: flex;
-    gap: 20px;
-    font-size: 14px;
-    font-weight: bold;
-    pointer-events: none;
-  }
-  .radiant-txt { color: #3fb950; }
-  .dire-txt { color: #f85149; }
+    <style>
+        /* Bloqueo total de zoom táctil (pellizco y doble toque) y ajuste a pantalla apaisada */
+        html, body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
+            height: 100dvh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
 
-  #controls-hint {
-    position: absolute;
-    top: 10px;
-    left: 12px;
-    background: rgba(13, 17, 23, 0.75);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    color: #8b949e;
-    line-height: 1.5;
-    pointer-events: none;
-  }
-  #end-screen {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    z-index: 50;
-  }
-  #end-title { font-size: 48px; font-weight: 900; letter-spacing: 2px; }
-  #restart-btn {
-    padding: 12px 28px;
-    font-size: 16px;
-    font-weight: bold;
-    background: #238636;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  #restart-btn:hover { background: #2ea043; }
-</style>
-</head>
-<body>
+        .font-fredoka {
+            font-family: 'Fredoka', sans-serif;
+        }
 
-<div id="game-container">
-  <canvas id="gameCanvas"></canvas>
-  <div id="top-bar">
-    <span class="radiant-txt">RADIANT: <span id="rad-kills">0</span></span>
-    <span id="timer">00:00</span>
-    <span class="dire-txt">DIRE: <span id="dire-kills">0</span></span>
-  </div>
-  <div id="controls-hint">
-    <b>Controles:</b><br>
-    • Clic Izq / Der: Mover o Atacar objetivo<br>
-    • <b>Q</b>: Bola de Fuego (Daño en área hacia cursor)<br>
-    • <b>W</b>: Escudo Arcano (+Armadura y velocidad)<br>
-    • <b>E</b>: Destello / Blink hacia el cursor<br>
-    • <b>R</b>: Ultimate - Rayo Celestial (Gran daño)<br>
-    • <b>Espacio</b>: Centrar cámara en tu héroe
-  </div>
-  <div id="end-screen">
-    <div id="end-title">VICTORIA RADIANT</div>
-    <button id="restart-btn" onclick="location.reload()">Jugar de Nuevo</button>
-  </div>
-</div>
+        /* Escritura escolar a lapicero para minúsculas */
+        .font-pencil {
+            font-family: 'Playwrite ES', 'Comic Sans MS', cursive;
+            font-weight: 400;
+        }
 
-<div id="hud">
-  <div class="stats-panel">
-    <div class="hero-header">
-      <span>HÉROE (Nvl <span id="lvl-txt">1</span>)</span>
-      <span id="atk-txt">⚔️ 45 | 🛡️ 2</span>
-    </div>
-    <div class="bar-wrap">
-      <div id="hp-bar" class="bar-fill"></div>
-      <div id="hp-text" class="bar-text">600 / 600</div>
-    </div>
-    <div class="bar-wrap">
-      <div id="mp-bar" class="bar-fill"></div>
-      <div id="mp-text" class="bar-text">300 / 300</div>
-    </div>
-  </div>
+        /* Mayúsculas gruesas e imponentes para las alternativas */
+        .font-uppercase-bold {
+            font-family: 'Montserrat', 'Fredoka', sans-serif;
+            font-weight: 900;
+        }
 
-  <div class="skills-panel">
-    <div class="skill-btn" onclick="castSkill('Q')" title="Bola de Fuego (Q)">
-      <span class="skill-key">Q</span>
-      <span class="skill-icon">🔥</span>
-      <span class="skill-mana">60</span>
-      <div id="cd-Q" class="skill-cd"></div>
-    </div>
-    <div class="skill-btn" onclick="castSkill('W')" title="Escudo Arcano (W)">
-      <span class="skill-key">W</span>
-      <span class="skill-icon">🛡️</span>
-      <span class="skill-mana">50</span>
-      <div id="cd-W" class="skill-cd"></div>
-    </div>
-    <div class="skill-btn" onclick="castSkill('E')" title="Blink / Destello (E)">
-      <span class="skill-key">E</span>
-      <span class="skill-icon">⚡</span>
-      <span class="skill-mana">40</span>
-      <div id="cd-E" class="skill-cd"></div>
-    </div>
-    <div class="skill-btn" onclick="castSkill('R')" title="Ultimate: Rayo Celestial (R)">
-      <span class="skill-key">R</span>
-      <span class="skill-icon">☄️</span>
-      <span class="skill-mana">120</span>
-      <div id="cd-R" class="skill-cd"></div>
-    </div>
-  </div>
+        /* Pauta caligráfica escolar de 3 líneas */
+        .handwriting-guide {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
 
-  <div class="shop-panel">
-    <div class="gold-box">🪙 <span id="gold-txt">600</span></div>
-    <button class="item-btn" onclick="buyItem('boots')">
-      <span>👢 Botas (+Vel)</span>
-      <span class="item-cost">300g</span>
-    </button>
-    <button class="item-btn" onclick="buyItem('sword')">
-      <span>🗡️ Espada (+25 Atk)</span>
-      <span class="item-cost">450g</span>
-    </button>
-    <button class="item-btn" onclick="buyItem('heart')">
-      <span>❤️ Corazón (+250 HP)</span>
-      <span class="item-cost">500g</span>
-    </button>
-  </div>
-</div>
+        /* Línea superior discontinua (ascendentes como k, l) */
+        .guide-top {
+            position: absolute;
+            top: 14%;
+            left: 6%;
+            right: 6%;
+            border-top: 2.5px dashed rgba(56, 189, 248, 0.55);
+            pointer-events: none;
+        }
 
-<script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+        /* Línea media discontinua (altura de minúsculas cortas: s, w, v, c, o, z) */
+        .guide-middle {
+            position: absolute;
+            top: 48%;
+            left: 6%;
+            right: 6%;
+            border-top: 2.5px dashed rgba(244, 114, 182, 0.55);
+            pointer-events: none;
+        }
 
-// Tamaño del mapa estilo Dota (cuadrado grande)
-const MAP_SIZE = 2600;
-let width, height;
+        /* Línea base sólida */
+        .guide-baseline {
+            position: absolute;
+            bottom: 20%;
+            left: 6%;
+            right: 6%;
+            border-bottom: 3px solid rgba(100, 116, 139, 0.5);
+            pointer-events: none;
+        }
 
-function resize() {
-  width = canvas.width = canvas.parentElement.clientWidth;
-  height = canvas.height = canvas.parentElement.clientHeight;
-}
-window.addEventListener('resize', resize);
-resize();
+        /* Botones 3D táctiles */
+        .btn-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.2s ease;
+            touch-action: manipulation;
+        }
 
-// Estado global del juego
-const state = {
-  time: 0,
-  waveTimer: 0,
-  radKills: 0,
-  direKills: 0,
-  gameOver: false,
-  camera: { x: 0, y: 0 },
-  mouse: { x: 0, y: 0, worldX: 0, worldY: 0 },
-  entities: [],
-  projectiles: [],
-  effects: [],
-  floatingTexts: []
-};
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
+        }
 
-// Rutas de los 3 carriles (Top, Mid, Bot)
-const LANES = {
-  top: [
-    { x: 250, y: MAP_SIZE - 250 },
-    { x: 250, y: 250 },
-    { x: MAP_SIZE - 250, y: 250 }
-  ],
-  mid: [
-    { x: 250, y: MAP_SIZE - 250 },
-    { x: MAP_SIZE / 2, y: MAP_SIZE / 2 },
-    { x: MAP_SIZE - 250, y: 250 }
-  ],
-  bot: [
-    { x: 250, y: MAP_SIZE - 250 },
-    { x: MAP_SIZE - 250, y: MAP_SIZE - 250 },
-    { x: MAP_SIZE - 250, y: 250 }
-  ]
-};
+        /* Animación de sacudida para respuesta incorrecta */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-2deg); }
+            40% { transform: translateX(10px) rotate(2deg); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
 
-// Utilidades matemáticas
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
 
-function addFloatingText(x, y, text, color) {
-  state.floatingTexts.push({ x, y, text, color, life: 1.0 });
-}
+        /* Animación de rebote suave para celebrar acierto */
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.1); }
+            70% { transform: scale(0.97); }
+            100% { transform: scale(1); }
+        }
 
-function addEffect(x, y, radius, color, duration = 0.4) {
-  state.effects.push({ x, y, radius, color, life: duration, maxLife: duration });
-}
+        .animate-pop {
+            animation: popSuccess 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
-// Clase base para Unidades (Héroes, Creeps, Torres, Ancestros)
-class Entity {
-  constructor(opts) {
-    this.id = Math.random().toString(36).substr(2, 9);
-    this.team = opts.team; // 'radiant' o 'dire'
-    this.type = opts.type; // 'hero', 'creep', 'tower', 'ancient'
-    this.isPlayer = opts.isPlayer || false;
-    this.x = opts.x;
-    this.y = opts.y;
-    this.radius = opts.radius || 18;
-    this.maxHp = opts.maxHp || 500;
-    this.hp = this.maxHp;
-    this.maxMp = opts.maxMp || 0;
-    this.mp = this.maxMp;
-    this.atk = opts.atk || 25;
-    this.armor = opts.armor || 1;
-    this.speed = opts.speed || 0;
-    this.range = opts.range || 130;
-    this.atkSpeed = opts.atkSpeed || 1.0; // ataques por segundo
-    this.atkCooldown = 0;
-    this.target = null;
-    this.moveTarget = null;
-    this.waypoints = opts.waypoints ? [...opts.waypoints] : [];
-    this.goldValue = opts.goldValue || 40;
-    this.xpValue = opts.xpValue || 50;
-    this.dead = false;
-    this.respawnTimer = 0;
-    this.shieldTimer = 0;
+        /* Animación de entrada para tarjeta central */
+        @keyframes floatIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
 
-    // Progresión de Héroe
-    this.level = 1;
-    this.xp = 0;
-    this.gold = 600;
-    this.skills = {
-      Q: { cd: 0, maxCd: 5, mana: 60 },
-      W: { cd: 0, maxCd: 10, mana: 50 },
-      E: { cd: 0, maxCd: 8, mana: 40 },
-      R: { cd: 0, maxCd: 22, mana: 120 }
-    };
-  }
+        .animate-float-in {
+            animation: floatIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
 
-  takeDamage(amount, attacker) {
-    if (this.dead) return;
-    const totalArmor = this.armor + (this.shieldTimer > 0 ? 8 : 0);
-    const reduction = totalArmor / (totalArmor + 15);
-    const finalDmg = Math.max(1, Math.round(amount * (1 - reduction)));
-    this.hp -= finalDmg;
-    addFloatingText(this.x, this.y - this.radius, `-${finalDmg}`, this.team === 'radiant' ? '#ff7b72' : '#ffa657');
-
-    if (this.hp <= 0) {
-      this.hp = 0;
-      this.die(attacker);
-    }
-  }
-
-  die(killer) {
-    this.dead = true;
-    addEffect(this.x, this.y, this.radius * 2, this.team === 'radiant' ? '#3fb950' : '#f85149', 0.6);
-
-    if (killer && killer.team !== this.team) {
-      // Dar oro y experiencia al héroe cercano o asesino
-      state.entities.forEach(e => {
-        if (e.type === 'hero' && e.team === killer.team && !e.dead) {
-          if (e === killer || dist(e, this) < 650) {
-            e.gainXp(this.xpValue);
-            if (e === killer || this.type === 'hero' || this.type === 'tower') {
-              e.gold += this.goldValue;
-              if (e.isPlayer) addFloatingText(this.x, this.y - 30, `+${this.goldValue}g`, '#e3b341');
+        /* Movimiento dinámico de la imagen de reacción en pantalla */
+        @keyframes reactionMove {
+            0% {
+                opacity: 0;
+                transform: scale(0.45) translateY(35px) rotate(-10deg);
             }
-          }
+            20% {
+                opacity: 1;
+                transform: scale(1.06) translateY(-10px) rotate(4deg);
+            }
+            40% {
+                transform: scale(0.98) translateY(4px) rotate(-4deg);
+            }
+            60% {
+                transform: scale(1.04) translateY(-12px) rotate(5deg);
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1) translateY(-4px) rotate(-2deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.85) translateY(-28px) rotate(0deg);
+            }
         }
-      });
-    }
 
-    if (this.type === 'hero') {
-      if (this.team === 'radiant') state.direKills++;
-      else state.radKills++;
-      this.respawnTimer = 5 + this.level * 1.5;
-    } else if (this.type === 'ancient') {
-      state.gameOver = true;
-      const endScreen = document.getElementById('end-screen');
-      const endTitle = document.getElementById('end-title');
-      endScreen.style.display = 'flex';
-      if (this.team === 'dire') {
-        endTitle.textContent = '¡VICTORIA RADIANT!';
-        endTitle.style.color = '#3fb950';
-      } else {
-        endTitle.textContent = 'DERROTA - VICTORIA DIRE';
-        endTitle.style.color = '#f85149';
-      }
-    }
-  }
-
-  gainXp(amount) {
-    this.xp += amount;
-    const needed = this.level * 150;
-    if (this.xp >= needed) {
-      this.xp -= needed;
-      this.level++;
-      this.maxHp += 90;
-      this.hp = Math.min(this.maxHp, this.hp + 90);
-      this.maxMp += 45;
-      this.mp = Math.min(this.maxMp, this.mp + 45);
-      this.atk += 8;
-      this.armor += 1;
-      addFloatingText(this.x, this.y - 45, `¡NIVEL ${this.level}!`, '#58a6ff');
-    }
-  }
-
-  update(dt) {
-    // Manejo de reaparición de héroes
-    if (this.dead) {
-      if (this.type === 'hero') {
-        this.respawnTimer -= dt;
-        if (this.respawnTimer <= 0) {
-          this.dead = false;
-          this.hp = this.maxHp;
-          this.mp = this.maxMp;
-          this.x = this.team === 'radiant' ? 180 : MAP_SIZE - 180;
-          this.y = this.team === 'radiant' ? MAP_SIZE - 180 : 180;
-          this.target = null;
-          this.moveTarget = null;
-          if (this.isPlayer) centerCamera();
+        .reaction-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-      }
-      return;
-    }
 
-    // Regeneración en fuente y pasiva
-    const fountain = this.team === 'radiant' ? { x: 180, y: MAP_SIZE - 180 } : { x: MAP_SIZE - 180, y: 180 };
-    if (this.type === 'hero') {
-      if (dist(this, fountain) < 220) {
-        this.hp = Math.min(this.maxHp, this.hp + 80 * dt);
-        this.mp = Math.min(this.maxMp, this.mp + 60 * dt);
-      } else {
-        this.hp = Math.min(this.maxHp, this.hp + 3 * dt);
-        this.mp = Math.min(this.maxMp, this.mp + 4 * dt);
-      }
-      // Enfriamiento de habilidades
-      for (let k in this.skills) {
-        if (this.skills[k].cd > 0) this.skills[k].cd = Math.max(0, this.skills[k].cd - dt);
-      }
-      if (this.shieldTimer > 0) this.shieldTimer -= dt;
-    }
-
-    if (this.atkCooldown > 0) this.atkCooldown -= dt;
-
-    // IA para Creeps, Torres y Héroe Enemigo
-    if (!this.isPlayer) {
-      this.runAI(dt);
-    }
-
-    // Validar objetivo actual
-    if (this.target && (this.target.dead || dist(this, this.target) > 900)) {
-      this.target = null;
-    }
-
-    // Lógica de ataque o movimiento hacia objetivo
-    if (this.target) {
-      const d = dist(this, this.target);
-      if (d <= this.range + this.target.radius) {
-        // Atacar
-        if (this.atkCooldown <= 0) {
-          this.performAttack(this.target);
-          this.atkCooldown = 1 / this.atkSpeed;
+        .reaction-img {
+            max-width: min(46vw, 280px);
+            max-height: min(46vh, 280px);
+            object-fit: contain;
+            border-radius: 1.5rem;
+            filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.28));
+            animation: reactionMove 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-      } else if (this.speed > 0) {
-        this.moveTowards(this.target.x, this.target.y, dt);
-      }
-    } else if (this.moveTarget && this.speed > 0) {
-      if (dist(this, this.moveTarget) > 6) {
-        this.moveTowards(this.moveTarget.x, this.moveTarget.y, dt);
-      } else {
-        this.moveTarget = null;
-      }
-    }
-  }
 
-  runAI(dt) {
-    // Buscar enemigo más cercano en rango de agresión
-    const aggroRange = this.type === 'tower' ? this.range : 420;
-    let closest = null;
-    let minDist = aggroRange;
-
-    for (const e of state.entities) {
-      if (!e.dead && e.team !== this.team) {
-        const d = dist(this, e);
-        if (d < minDist) {
-          minDist = d;
-          closest = e;
+        /* Estrellas / partículas festivas */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 1.8rem;
+            animation: fallAndFade 1.05s ease-out forwards;
         }
-      }
-    }
 
-    // IA específica del Héroe Enemigo (Dire)
-    if (this.type === 'hero') {
-      // Si tiene poca vida, huir a su fuente
-      if (this.hp < this.maxHp * 0.3) {
-        this.target = null;
-        this.moveTarget = { x: MAP_SIZE - 180, y: 180 };
-        return;
-      }
-      // Usar habilidad Q si hay un enemigo cerca
-      if (closest && minDist < 450 && this.skills.Q.cd <= 0 && this.mp >= 60) {
-        this.mp -= 60;
-        this.skills.Q.cd = this.skills.Q.maxCd;
-        spawnProjectile(this, closest.x, closest.y, 140, '#f85149', 14, true);
-      }
-      if (closest) {
-        this.target = closest;
-      } else {
-        // Patrullar carril medio
-        this.moveTarget = { x: MAP_SIZE / 2 + 120, y: MAP_SIZE / 2 - 120 };
-      }
-      return;
-    }
+        @keyframes fallAndFade {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(360deg);
+            }
+        }
 
-    // Torres y Creeps
-    if (closest) {
-      this.target = closest;
-    } else if (this.type === 'creep' && this.waypoints.length > 0) {
-      const wp = this.waypoints[0];
-      if (dist(this, wp) < 40) {
-        this.waypoints.shift();
-      } else {
-        this.moveTarget = wp;
-      }
-    }
-  }
+        /* Ajustes específicos para modo apaisado en celular y tablet */
+        @media (orientation: landscape) and (max-height: 540px) {
+            #menu-header {
+                margin-bottom: 0.5rem !important;
+            }
+            #menu-title {
+                font-size: 2rem !important;
+            }
+            .menu-btn-card {
+                padding: 0.75rem 1.25rem !important;
+            }
+            .menu-icon-box {
+                width: 3.5rem !important;
+                height: 3.5rem !important;
+                font-size: 1.5rem !important;
+            }
+            #target-card {
+                min-height: 135px !important;
+                height: 36dvh !important;
+                padding: 0.5rem 1rem !important;
+            }
+            #options-container button {
+                padding-top: 0.85rem !important;
+                padding-bottom: 0.85rem !important;
+                font-size: 2.25rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-2 sm:p-4">
 
-  moveTowards(tx, ty, dt) {
-    const a = Math.atan2(ty - this.y, tx - this.x);
-    const currentSpeed = this.speed * (this.shieldTimer > 0 ? 1.25 : 1);
-    this.x += Math.cos(a) * currentSpeed * dt;
-    this.y += Math.sin(a) * currentSpeed * dt;
-    this.x = Math.max(40, Math.min(MAP_SIZE - 40, this.x));
-    this.y = Math.max(40, Math.min(MAP_SIZE - 40, this.y));
-  }
+    <!-- Contenedor flotante para la imagen animada de reacción (guau.png, tupuedes.png, enserio.png) -->
+    <div id="reaction-container" class="reaction-overlay hidden" aria-hidden="true"></div>
 
-  performAttack(target) {
-    const color = this.team === 'radiant' ? '#58a6ff' : '#ff7b72';
-    spawnProjectile(this, target.x, target.y, this.atk, color, this.type === 'tower' ? 9 : 6, false, target);
-  }
+    <!-- ==================== PANTALLA 1: MENÚ PRINCIPAL ==================== -->
+    <main id="menu-screen" class="w-full max-w-3xl h-full flex flex-col items-center justify-center py-1">
 
-  draw() {
-    if (this.dead) return;
+        <!-- Encabezado -->
+        <div id="menu-header" class="text-center mb-4 sm:mb-7 animate-float-in">
+            <div class="inline-flex items-center justify-center gap-2 bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm mb-2 border-2 border-sky-200">
+                <span class="text-xl">🔊</span>
+                <span class="text-sky-700 font-extrabold text-xs sm:text-sm tracking-wide uppercase">Juego con Voz en Español</span>
+            </div>
+            <h1 id="menu-title" class="font-fredoka text-3xl sm:text-5xl font-bold text-slate-800 drop-shadow-sm leading-tight">
+                ¡Aprende Jugando!
+            </h1>
+            <p class="text-slate-600 font-bold text-sm sm:text-lg mt-1">
+                Elige qué quieres practicar hoy:
+            </p>
+        </div>
 
-    ctx.save();
-    // Rango de torre sutil
-    if (this.type === 'tower') {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.range, 0, Math.PI * 2);
-      ctx.strokeStyle = this.team === 'radiant' ? 'rgba(63, 185, 80, 0.15)' : 'rgba(248, 81, 73, 0.15)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+        <!-- Botones principales de selección de modo (activan también la voz) -->
+        <div id="main-mode-buttons" class="w-full flex flex-col gap-4 sm:gap-6 px-2">
 
-    // Escudo activo
-    if (this.shieldTimer > 0) {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius + 7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#58a6ff';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
+            <!-- Botón minúsculas (muestra minúscula a lapicero arriba y alternativas en MAYÚSCULAS abajo) -->
+            <button type="button" onclick="startGame('LOWER')"
+                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_7px_0_#0F766E] border-4 border-emerald-200 flex items-center justify-between cursor-pointer group">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <div class="menu-icon-box w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold shadow-inner shrink-0">
+                        <span class="font-pencil">a</span><span class="mx-1 text-xl">→</span><span class="font-uppercase-bold">A</span>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-fredoka text-2xl sm:text-4xl font-bold">Letras minúsculas</span>
+                        <span class="block text-emerald-100 font-bold text-xs sm:text-base mt-0.5">Une la minúscula con su MAYÚSCULA</span>
+                    </div>
+                </div>
+                <span class="text-2xl sm:text-4xl group-hover:translate-x-1 transition-transform">▶️</span>
+            </button>
 
-    // Cuerpo de la entidad
-    ctx.beginPath();
-    if (this.type === 'tower' || this.type === 'ancient') {
-      ctx.rect(this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
-    } else {
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    }
+            <!-- Botón NÚMEROS (abre el selector de dificultad) -->
+            <button type="button" onclick="openNumberDifficultyMenu()"
+                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-4 sm:p-6 shadow-[0_7px_0_#C2410C] border-4 border-amber-200 flex items-center justify-between cursor-pointer group">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <div class="menu-icon-box w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center font-fredoka text-xl sm:text-3xl font-bold shadow-inner shrink-0">
+                        0-100
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-fredoka text-2xl sm:text-4xl font-bold tracking-wide">Números (0 - 100)</span>
+                        <span class="block text-amber-100 font-bold text-xs sm:text-base mt-0.5">Elige un nivel y adivina el número</span>
+                    </div>
+                </div>
+                <span class="text-2xl sm:text-4xl group-hover:translate-x-1 transition-transform">▶️</span>
+            </button>
 
-    if (this.isPlayer) {
-      ctx.fillStyle = '#2f81f7';
-    } else if (this.team === 'radiant') {
-      ctx.fillStyle = this.type === 'ancient' ? '#2ea043' : '#3fb950';
-    } else {
-      ctx.fillStyle = this.type === 'ancient' ? '#da3633' : '#f85149';
-    }
-    ctx.fill();
+        </div>
 
-    ctx.lineWidth = this.isPlayer ? 3 : 2;
-    ctx.strokeStyle = this.isPlayer ? '#ffffff' : '#0d1117';
-    ctx.stroke();
+        <!-- Submenú de Niveles de Dificultad para Números -->
+        <div id="difficulty-submenu" class="hidden w-full flex flex-col gap-3 sm:gap-4 px-2 animate-float-in">
 
-    // Barra de vida sobre la unidad
-    const barW = this.radius * 2.4;
-    const barH = this.type === 'hero' || this.type === 'ancient' ? 7 : 5;
-    const bx = this.x - barW / 2;
-    const by = this.y - this.radius - 14;
+            <!-- Encabezado y botón Volver -->
+            <div class="flex items-center justify-between bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl border-2 border-amber-200 shadow-sm">
+                <button type="button" onclick="closeNumberDifficultyMenu()"
+                    class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow-[0_3px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm cursor-pointer">
+                    <span>⬅️</span>
+                    <span>Volver</span>
+                </button>
+                <span class="font-fredoka text-lg sm:text-2xl font-bold text-amber-700">Elige el nivel:</span>
+                <div class="w-16"></div>
+            </div>
 
-    ctx.fillStyle = '#0d1117';
-    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-    ctx.fillStyle = this.team === 'radiant' ? '#3fb950' : '#f85149';
-    ctx.fillRect(bx, by, barW * (this.hp / this.maxHp), barH);
+            <!-- Nivel Fácil: 0 a 20 -->
+            <button type="button" onclick="startNumberLevel(0, 20, 'Fácil')"
+                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#1D4ED8] border-4 border-sky-200 flex items-center justify-between cursor-pointer group">
+                <div class="flex items-center gap-4">
+                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
+                        🐣
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Fácil: 0 a 20</span>
+                        <span class="block text-sky-100 font-bold text-xs sm:text-sm">Primeros números (21 números)</span>
+                    </div>
+                </div>
+                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
+            </button>
 
-    if (this.type === 'hero') {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Nvl ${this.level}`, this.x, by - 4);
-    }
-    ctx.restore();
-  }
-}
+            <!-- Nivel Medio: 21 a 50 -->
+            <button type="button" onclick="startNumberLevel(21, 50, 'Medio')"
+                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#C2410C] border-4 border-amber-200 flex items-center justify-between cursor-pointer group">
+                <div class="flex items-center gap-4">
+                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
+                        🦊
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Medio: 21 a 50</span>
+                        <span class="block text-amber-100 font-bold text-xs sm:text-sm">Números intermedios (30 números)</span>
+                    </div>
+                </div>
+                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
+            </button>
 
-// Proyectiles
-function spawnProjectile(owner, tx, ty, damage, color, radius = 6, isSkillshot = false, lockedTarget = null) {
-  const a = Math.atan2(ty - owner.y, tx - owner.x);
-  state.projectiles.push({
-    owner,
-    team: owner.team,
-    x: owner.x,
-    y: owner.y,
-    vx: Math.cos(a) * 650,
-    vy: Math.sin(a) * 650,
-    damage,
-    color,
-    radius,
-    isSkillshot,
-    lockedTarget,
-    life: 1.2
-  });
-}
+            <!-- Nivel Difícil: 51 a 100 -->
+            <button type="button" onclick="startNumberLevel(51, 100, 'Difícil')"
+                class="menu-btn-card btn-3d w-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_6px_0_#9F1239] border-4 border-rose-200 flex items-center justify-between cursor-pointer group">
+                <div class="flex items-center gap-4">
+                    <div class="menu-icon-box w-14 h-14 sm:w-16 sm:h-16 bg-white/25 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
+                        🦁
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-fredoka text-xl sm:text-3xl font-bold">Difícil: 51 a 100</span>
+                        <span class="block text-rose-100 font-bold text-xs sm:text-sm">Números grandes (50 números)</span>
+                    </div>
+                </div>
+                <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition-transform">▶️</span>
+            </button>
 
-// Inicializar Mapa, Torres, Ancestros y Héroes
-let player;
-function initGame() {
-  // Ancestros
-  state.entities.push(new Entity({
-    team: 'radiant', type: 'ancient', x: 240, y: MAP_SIZE - 240,
-    radius: 42, maxHp: 3000, atk: 90, range: 300, armor: 10, goldValue: 500
-  }));
-  state.entities.push(new Entity({
-    team: 'dire', type: 'ancient', x: MAP_SIZE - 240, y: 240,
-    radius: 42, maxHp: 3000, atk: 90, range: 300, armor: 10, goldValue: 500
-  }));
+        </div>
+    </main>
 
-  // Torres en los 3 carriles
-  const towerPositions = [
-    // Radiant (Bottom-Left)
-    { team: 'radiant', x: 250, y: 1500 },
-    { team: 'radiant', x: 950, y: MAP_SIZE - 950 },
-    { team: 'radiant', x: 1100, y: MAP_SIZE - 250 },
-    // Dire (Top-Right)
-    { team: 'dire', x: 1500, y: 250 },
-    { team: 'dire', x: MAP_SIZE - 950, y: 950 },
-    { team: 'dire', x: MAP_SIZE - 250, y: 1100 }
-  ];
+    <!-- ==================== PANTALLA 2: ÁREA DE JUEGO ==================== -->
+    <section id="game-screen" class="hidden w-full max-w-4xl h-full flex flex-col justify-between py-1">
 
-  towerPositions.forEach(t => {
-    state.entities.push(new Entity({
-      team: t.team, type: 'tower', x: t.x, y: t.y,
-      radius: 26, maxHp: 1300, atk: 75, armor: 6, range: 320, atkSpeed: 1.1, goldValue: 200, xpValue: 180
-    }));
-  });
+        <!-- Barra Superior: Botón Menú, Progreso, Estrellas y Botón Repetir Voz -->
+        <header class="w-full flex items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-3xl shadow-md border-2 border-slate-200 shrink-0">
 
-  // Héroe del Jugador (Radiant)
-  player = new Entity({
-    team: 'radiant', type: 'hero', isPlayer: true,
-    x: 340, y: MAP_SIZE - 340, radius: 20,
-    maxHp: 600, maxMp: 300, atk: 48, armor: 2, speed: 250, range: 260, atkSpeed: 1.15, goldValue: 250, xpValue: 220
-  });
-  state.entities.push(player);
+            <!-- Botón Volver al Menú -->
+            <button type="button" onclick="returnToMenu()" aria-label="Volver al menú principal"
+                class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3 py-2 sm:px-4 rounded-2xl shadow-[0_4px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🏠</span>
+                <span class="hidden sm:inline">Menú</span>
+            </button>
 
-  // Héroe Enemigo IA (Dire)
-  state.entities.push(new Entity({
-    team: 'dire', type: 'hero', isPlayer: false,
-    x: MAP_SIZE - 340, y: 340, radius: 20,
-    maxHp: 620, maxMp: 300, atk: 46, armor: 2, speed: 235, range: 260, atkSpeed: 1.1, goldValue: 250, xpValue: 220
-  }));
+            <!-- Indicadores de Progreso y Estrellas -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 border-sky-200 flex items-center gap-1.5">
+                    <span>🔄</span>
+                    <span id="progress-text">1 / 27</span>
+                </div>
 
-  centerCamera();
-  spawnCreepWave();
-}
+                <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 border-amber-300 flex items-center gap-1.5">
+                    <span>⭐</span>
+                    <span id="score-text">0</span>
+                </div>
+            </div>
 
-function spawnCreepWave() {
-  ['top', 'mid', 'bot'].forEach(laneName => {
-    const radWaypoints = [...LANES[laneName]];
-    const direWaypoints = [...LANES[laneName]].reverse();
+            <!-- Botón Altavoz para Repetir Pregunta -->
+            <button type="button" onclick="repeatQuestion()" aria-label="Repetir pregunta por voz"
+                class="btn-3d bg-violet-500 hover:bg-violet-600 text-white font-extrabold px-3 py-2 sm:px-4 rounded-2xl shadow-[0_4px_0_#5B21B6] border-2 border-violet-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🔊</span>
+                <span class="hidden sm:inline">Escuchar</span>
+            </button>
 
-    for (let i = 0; i < 3; i++) {
-      // Creeps Radiant
-      state.entities.push(new Entity({
-        team: 'radiant', type: 'creep',
-        x: 320 + i * 25, y: MAP_SIZE - 320 - i * 25,
-        radius: 12, maxHp: 260, atk: 18, armor: 1, speed: 145, range: 90,
-        waypoints: [...radWaypoints], goldValue: 42, xpValue: 45
-      }));
-      // Creeps Dire
-      state.entities.push(new Entity({
-        team: 'dire', type: 'creep',
-        x: MAP_SIZE - 320 - i * 25, y: 320 + i * 25,
-        radius: 12, maxHp: 260, atk: 18, armor: 1, speed: 145, range: 90,
-        waypoints: [...direWaypoints], goldValue: 42, xpValue: 45
-      }));
-    }
-  });
-}
+        </header>
 
-function centerCamera() {
-  state.camera.x = Math.max(0, Math.min(MAP_SIZE - width, player.x - width / 2));
-  state.camera.y = Math.max(0, Math.min(MAP_SIZE - height, player.y - height / 2));
-}
+        <!-- Centro: Pregunta Visual y Tarjeta del Objetivo -->
+        <div class="flex-1 min-h-0 flex flex-col items-center justify-center my-2 sm:my-3">
 
-// Habilidades del Jugador
-function castSkill(key) {
-  if (player.dead || state.gameOver) return;
-  const s = player.skills[key];
-  if (s.cd > 0 || player.mp < s.mana) {
-    addFloatingText(player.x, player.y - 30, s.cd > 0 ? 'En enfriamiento' : 'Sin maná', '#8b949e');
-    return;
-  }
+            <!-- Etiqueta de pregunta -->
+            <div class="mb-2 bg-white/90 px-5 py-1 rounded-full shadow-sm border-2 border-indigo-200 shrink-0">
+                <p id="question-label" class="font-fredoka text-lg sm:text-2xl font-bold text-indigo-700 text-center">
+                    ¿Qué letra es?
+                </p>
+            </div>
 
-  player.mp -= s.mana;
-  s.cd = s.maxCd;
+            <!-- Tarjeta del objetivo -->
+            <div id="target-card" onclick="repeatQuestion()" title="Toca para volver a escuchar"
+                class="w-full max-w-md flex-1 max-h-[260px] min-h-[155px] bg-white rounded-[2.25rem] shadow-xl border-8 border-indigo-200 flex items-center justify-center px-5 py-3 cursor-pointer hover:border-indigo-300 transition-colors overflow-hidden">
+                <div id="target-display-wrapper" class="w-full h-full flex items-center justify-center">
+                    <span id="target-display" class="text-slate-800 text-center select-none">a</span>
+                </div>
+            </div>
 
-  const wx = state.mouse.worldX;
-  const wy = state.mouse.worldY;
+        </div>
 
-  if (key === 'Q') {
-    // Bola de Fuego
-    spawnProjectile(player, wx, wy, 140 + player.level * 25, '#ff7b72', 14, true);
-  } else if (key === 'W') {
-    // Escudo Arcano
-    player.shieldTimer = 4.5;
-    addEffect(player.x, player.y, 45, '#58a6ff', 0.5);
-    addFloatingText(player.x, player.y - 35, '+Armadura & Vel', '#58a6ff');
-  } else if (key === 'E') {
-    // Blink / Destello
-    const a = Math.atan2(wy - player.y, wx - player.x);
-    const d = Math.min(420, Math.hypot(wx - player.x, wy - player.y));
-    addEffect(player.x, player.y, 30, '#a371f7', 0.3);
-    player.x = Math.max(50, Math.min(MAP_SIZE - 50, player.x + Math.cos(a) * d));
-    player.y = Math.max(50, Math.min(MAP_SIZE - 50, player.y + Math.sin(a) * d));
-    player.moveTarget = null;
-    addEffect(player.x, player.y, 35, '#a371f7', 0.4);
-  } else if (key === 'R') {
-    // Ultimate: Rayo Celestial en área
-    addEffect(wx, wy, 130, '#e3b341', 0.6);
-    const dmg = 280 + player.level * 50;
-    state.entities.forEach(e => {
-      if (!e.dead && e.team !== player.team && Math.hypot(e.x - wx, e.y - wy) <= 130 + e.radius) {
-        e.takeDamage(dmg, player);
-      }
-    });
-  }
-}
+        <!-- Parte Inferior: 3 Botones Grandes de Alternativas -->
+        <div class="w-full pb-1 sm:pb-2 shrink-0">
+            <div id="options-container" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
+                <!-- Las 3 opciones se generan dinámicamente -->
+            </div>
+        </div>
 
-// Tienda de ítems
-function buyItem(type) {
-  if (player.dead) return;
-  if (type === 'boots' && player.gold >= 300) {
-    player.gold -= 300;
-    player.speed += 45;
-    addFloatingText(player.x, player.y - 35, '+Velocidad', '#e3b341');
-  } else if (type === 'sword' && player.gold >= 450) {
-    player.gold -= 450;
-    player.atk += 25;
-    addFloatingText(player.x, player.y - 35, '+25 Ataque', '#e3b341');
-  } else if (type === 'heart' && player.gold >= 500) {
-    player.gold -= 500;
-    player.maxHp += 250;
-    player.hp += 250;
-    addFloatingText(player.x, player.y - 35, '+250 Vida', '#e3b341');
-  }
-}
+    </section>
 
-// Eventos de ratón y teclado
-canvas.addEventListener('mousemove', e => {
-  const rect = canvas.getBoundingClientRect();
-  state.mouse.x = e.clientX - rect.left;
-  state.mouse.y = e.clientY - rect.top;
-  state.mouse.worldX = state.mouse.x + state.camera.x;
-  state.mouse.worldY = state.mouse.y + state.camera.y;
-});
+    <script>
+        /**
+         * ============================================================================
+         * BLOQUEO DE ZOOM POR DOBLE TOQUE Y PELLIZCO EN PANTALLAS TÁCTILES
+         * ============================================================================
+         */
+        let lastTouchEndTime = 0;
 
-function handleOrder(e) {
-  e.preventDefault();
-  if (player.dead || state.gameOver) return;
-  const wx = state.mouse.worldX;
-  const wy = state.mouse.worldY;
+        document.addEventListener('touchend', function (event) {
+            const now = Date.now();
+            if (now - lastTouchEndTime <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEndTime = now;
+        }, { passive: false });
 
-  // Verificar si hizo clic sobre un enemigo
-  let clickedEnemy = null;
-  for (const ent of state.entities) {
-    if (!ent.dead && ent.team !== player.team && Math.hypot(ent.x - wx, ent.y - wy) <= ent.radius + 12) {
-      clickedEnemy = ent;
-      break;
-    }
-  }
+        document.addEventListener('touchmove', function (event) {
+            if (event.touches && event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
 
-  if (clickedEnemy) {
-    player.target = clickedEnemy;
-    player.moveTarget = null;
-    addEffect(clickedEnemy.x, clickedEnemy.y, clickedEnemy.radius + 8, '#f85149', 0.25);
-  } else {
-    player.target = null;
-    player.moveTarget = { x: wx, y: wy };
-    addEffect(wx, wy, 14, '#3fb950', 0.25);
-  }
-}
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (gestureName) {
+            document.addEventListener(gestureName, function (event) {
+                event.preventDefault();
+            }, { passive: false });
+        });
 
-canvas.addEventListener('mousedown', handleOrder);
-canvas.addEventListener('contextmenu', handleOrder);
+        /**
+         * ============================================================================
+         * ABECEDARIO ESPAÑOL (27 LETRAS) Y PRONUNCIACIÓN FONÉTICA
+         * ============================================================================
+         */
+        const SPANISH_ALPHABET_LOWER = [
+            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
+            'j', 'k', 'l', 'm', 'n', 'ñ', 'o', 'p', 'q',
+            'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
+        ];
 
-window.addEventListener('keydown', e => {
-  const k = e.key.toUpperCase();
-  if (['Q', 'W', 'E', 'R'].includes(k)) castSkill(k);
-  if (e.code === 'Space') {
-    e.preventDefault();
-    centerCamera();
-  }
-});
+        const LETTER_PRONUNCIATION = {
+            'a': 'a',
+            'b': 'be',
+            'c': 'ce',
+            'd': 'de',
+            'e': 'e',
+            'f': 'efe',
+            'g': 'ge',
+            'h': 'hache',
+            'i': 'i',
+            'j': 'jota',
+            'k': 'ka',
+            'l': 'ele',
+            'm': 'eme',
+            'n': 'ene',
+            'ñ': 'eñe',
+            'o': 'o',
+            'p': 'pe',
+            'q': 'cu',
+            'r': 'ere',
+            's': 'ese',
+            't': 'te',
+            'u': 'u',
+            'v': 'uve',
+            'w': 'doble uve',
+            'x': 'equis',
+            'y': 'ye',
+            'z': 'zeta'
+        };
 
-// Dibujar el terreno del mapa (carriles, río, bases)
-function drawMap() {
-  ctx.fillStyle = '#131920';
-  ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+        // Letras minúsculas bajas (sin astas ascendentes/descendentes) para ajustar su altura sobre el renglón medio
+        const SHORT_LOWERCASE_LETTERS = new Set(['a', 'c', 'e', 'i', 'm', 'n', 'ñ', 'o', 'r', 's', 'u', 'v', 'w', 'x', 'z']);
 
-  // Caminos de los 3 carriles
-  ctx.strokeStyle = '#232c37';
-  ctx.lineWidth = 150;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+        /**
+         * Baraja un arreglo usando el algoritmo Fisher-Yates sin mutar el original.
+         */
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
 
-  Object.values(LANES).forEach(pts => {
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.stroke();
-  });
+        /**
+         * Convierte cualquier número entero del 0 al 100 a su escritura exacta en español.
+         */
+        function numberToSpanishText(num) {
+            if (num === 0) return 'cero';
+            if (num === 100) return 'cien';
 
-  // Río central diagonal
-  ctx.strokeStyle = '#15324b';
-  ctx.lineWidth = 110;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(MAP_SIZE, MAP_SIZE);
-  ctx.stroke();
+            const units = [
+                '', 'uno', 'dos', 'tres', 'cuatro', 'cinco',
+                'seis', 'siete', 'ocho', 'nueve'
+            ];
 
-  // Fuentes de regeneración
-  ctx.fillStyle = 'rgba(63, 185, 80, 0.15)';
-  ctx.beginPath();
-  ctx.arc(180, MAP_SIZE - 180, 210, 0, Math.PI * 2);
-  ctx.fill();
+            const specials = {
+                10: 'diez',
+                11: 'once',
+                12: 'doce',
+                13: 'trece',
+                14: 'catorce',
+                15: 'quince',
+                16: 'dieciséis',
+                17: 'diecisiete',
+                18: 'dieciocho',
+                19: 'diecinueve',
+                20: 'veinte',
+                21: 'veintiuno',
+                22: 'veintidós',
+                23: 'veintitrés',
+                24: 'veinticuatro',
+                25: 'veinticinco',
+                26: 'veintiséis',
+                27: 'veintisiete',
+                28: 'veintiocho',
+                29: 'veintinueve'
+            };
 
-  ctx.fillStyle = 'rgba(248, 81, 73, 0.15)';
-  ctx.beginPath();
-  ctx.arc(MAP_SIZE - 180, 180, 210, 0, Math.PI * 2);
-  ctx.fill();
-}
+            if (num < 10) return units[num];
+            if (specials[num]) return specials[num];
 
-// Minimapa en la esquina inferior derecha del canvas
-function drawMinimap() {
-  const mmSize = 165;
-  const mx = width - mmSize - 15;
-  const my = height - mmSize - 15;
-  const scale = mmSize / MAP_SIZE;
+            const tens = {
+                3: 'treinta',
+                4: 'cuarenta',
+                5: 'cincuenta',
+                6: 'sesenta',
+                7: 'setenta',
+                8: 'ochenta',
+                9: 'noventa'
+            };
 
-  ctx.save();
-  ctx.fillStyle = 'rgba(13, 17, 23, 0.9)';
-  ctx.strokeStyle = '#30363d';
-  ctx.lineWidth = 2;
-  ctx.fillRect(mx, my, mmSize, mmSize);
-  ctx.strokeRect(mx, my, mmSize, mmSize);
+            const tenDigit = Math.floor(num / 10);
+            const unitDigit = num % 10;
 
-  // Río en minimapa
-  ctx.strokeStyle = '#1f6feb';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(mx, my);
-  ctx.lineTo(mx + mmSize, my + mmSize);
-  ctx.stroke();
+            if (unitDigit === 0) {
+                return tens[tenDigit];
+            }
+            return `${tens[tenDigit]} y ${units[unitDigit]}`;
+        }
 
-  // Unidades en minimapa
-  state.entities.forEach(e => {
-    if (e.dead) return;
-    ctx.fillStyle = e.isPlayer ? '#ffffff' : (e.team === 'radiant' ? '#3fb950' : '#f85149');
-    const r = e.type === 'hero' || e.type === 'ancient' ? 4.5 : (e.type === 'tower' ? 3.5 : 2);
-    ctx.beginPath();
-    ctx.arc(mx + e.x * scale, my + e.y * scale, r, 0, Math.PI * 2);
-    ctx.fill();
-  });
+        /**
+         * Genera un arreglo de números enteros consecutivos desde min hasta max (inclusive).
+         */
+        function createNumberRange(min, max) {
+            return Array.from({ length: max - min + 1 }, (_, index) => min + index);
+        }
 
-  // Rectángulo de cámara
-  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(
-    mx + state.camera.x * scale,
-    my + state.camera.y * scale,
-    width * scale,
-    height * scale
-  );
-  ctx.restore();
-}
+        /**
+         * ============================================================================
+         * ESTADO GLOBAL DEL JUEGO Y SÍNTESIS DE VOZ (WEB SPEECH API)
+         * ============================================================================
+         */
+        let gameState = {
+            mode: null,             // 'LOWER' | 'NUMBERS'
+            numberRange: { min: 0, max: 20, label: 'Fácil' },
+            fullPool: [],
+            shuffledQueue: [],
+            currentIndex: 0,
+            currentTarget: null,
+            wrongAttempts: 0,       // Intentos fallidos en la pregunta actual
+            score: 0,
+            isTransitioning: false,
+            spanishVoice: null
+        };
 
-// Actualizar HUD HTML
-function updateHUD() {
-  document.getElementById('lvl-txt').textContent = player.level;
-  document.getElementById('atk-txt').textContent = `⚔️ ${player.atk} | 🛡️ ${player.armor + (player.shieldTimer > 0 ? 8 : 0)}`;
-  document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
-  document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
-  document.getElementById('mp-bar').style.width = `${(player.mp / player.maxMp) * 100}%`;
-  document.getElementById('mp-text').textContent = `${Math.ceil(player.mp)} / ${player.maxMp}`;
-  document.getElementById('gold-txt').textContent = Math.floor(player.gold);
-  document.getElementById('rad-kills').textContent = state.radKills;
-  document.getElementById('dire-kills').textContent = state.direKills;
+        let nextRoundTimer = null;
+        let reactionTimer = null;
 
-  const mins = String(Math.floor(state.time / 60)).padStart(2, '0');
-  const secs = String(Math.floor(state.time % 60)).padStart(2, '0');
-  document.getElementById('timer').textContent = `${mins}:${secs}`;
+        /**
+         * Selecciona la mejor voz en español disponible en el dispositivo.
+         */
+        function loadSpanishVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
 
-  ['Q', 'W', 'E', 'R'].forEach(k => {
-    const cdEl = document.getElementById(`cd-${k}`);
-    const cd = player.skills[k].cd;
-    if (cd > 0) {
-      cdEl.style.display = 'flex';
-      cdEl.textContent = cd.toFixed(1);
-    } else {
-      cdEl.style.display = 'none';
-    }
-  });
-}
+            const preferredLangs = ['es-PE', 'es-419', 'es-MX', 'es-US', 'es-ES'];
+            for (const lang of preferredLangs) {
+                const match = voices.find(v => v.lang && v.lang.toLowerCase() === lang.toLowerCase());
+                if (match) {
+                    gameState.spanishVoice = match;
+                    return;
+                }
+            }
 
-// Bucle Principal (Game Loop)
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
+            const anySpanish = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+            if (anySpanish) {
+                gameState.spanishVoice = anySpanish;
+            }
+        }
 
-  if (!state.gameOver) {
-    state.time += dt;
-    state.waveTimer += dt;
-    player.gold += 2.5 * dt; // Oro pasivo como en Dota
+        if ('speechSynthesis' in window) {
+            loadSpanishVoice();
+            window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
+        }
 
-    if (state.waveTimer >= 22) {
-      state.waveTimer = 0;
-      spawnCreepWave();
-    }
+        /**
+         * Reproduce texto en español mediante Web Speech API con manejo seguro de errores.
+         */
+        function speakText(text, options = {}) {
+            const { rate = 0.95, pitch = 1.1, onEnd = null } = options;
 
-    // Cámara suave siguiendo borde de pantalla o teclas
-    const edge = 35;
-    const camSpeed = 650 * dt;
-    if (state.mouse.x < edge) state.camera.x -= camSpeed;
-    if (state.mouse.x > width - edge) state.camera.x += camSpeed;
-    if (state.mouse.y < edge) state.camera.y -= camSpeed;
-    if (state.mouse.y > height - edge) state.camera.y += camSpeed;
-    state.camera.x = Math.max(0, Math.min(MAP_SIZE - width, state.camera.x));
-    state.camera.y = Math.max(0, Math.min(MAP_SIZE - height, state.camera.y));
-    state.mouse.worldX = state.mouse.x + state.camera.x;
-    state.mouse.worldY = state.mouse.y + state.camera.y;
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEnd === 'function') onEnd();
+                return;
+            }
 
-    // Actualizar entidades
-    state.entities.forEach(e => e.update(dt));
-    state.entities = state.entities.filter(e => !e.dead || e.type === 'hero');
+            try {
+                window.speechSynthesis.cancel();
 
-    // Actualizar proyectiles
-    state.projectiles.forEach(p => {
-      p.life -= dt;
-      if (p.lockedTarget && !p.lockedTarget.dead) {
-        const a = Math.atan2(p.lockedTarget.y - p.y, p.lockedTarget.x - p.x);
-        p.vx = Math.cos(a) * 650;
-        p.vy = Math.sin(a) * 650;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                utterance.rate = rate;
+                utterance.pitch = pitch;
 
-      // Colisión
-      for (const e of state.entities) {
-        if (!e.dead && e.team !== p.team && Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
-          if (p.isSkillshot) {
-            // Daño en área de Bola de Fuego
-            addEffect(p.x, p.y, 85, p.color, 0.35);
-            state.entities.forEach(aoeTarget => {
-              if (!aoeTarget.dead && aoeTarget.team !== p.team && Math.hypot(aoeTarget.x - p.x, aoeTarget.y - p.y) <= 85) {
-                aoeTarget.takeDamage(p.damage, p.owner);
-              }
+                if (!gameState.spanishVoice) {
+                    loadSpanishVoice();
+                }
+                if (gameState.spanishVoice) {
+                    utterance.voice = gameState.spanishVoice;
+                }
+
+                let finished = false;
+                const finishOnce = () => {
+                    if (finished) return;
+                    finished = true;
+                    if (typeof onEnd === 'function') onEnd();
+                };
+
+                utterance.onend = finishOnce;
+                utterance.onerror = finishOnce;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                if (typeof onEnd === 'function') onEnd();
+            }
+        }
+
+        /**
+         * Muestra una imagen moviéndose desde el repositorio ('guau.png', 'tupuedes.png', 'enserio.png')
+         * con respaldo visual amigable si el archivo no está presente en el entorno actual.
+         */
+        function showAnimatedReactionImage(filename, fallbackEmoji) {
+            const container = document.getElementById('reaction-container');
+            if (!container) return;
+
+            if (reactionTimer) {
+                clearTimeout(reactionTimer);
+                reactionTimer = null;
+            }
+
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            const img = document.createElement('img');
+            img.src = filename;
+            img.alt = filename.replace('.png', '');
+            img.className = 'reaction-img';
+
+            // Respaldo automático si el archivo local aún no existe en la carpeta
+            img.onerror = function () {
+                img.onerror = null;
+                const fallbackBox = document.createElement('div');
+                fallbackBox.className = 'reaction-img bg-white/95 border-4 border-amber-300 px-6 py-4 flex flex-col items-center justify-center gap-1';
+                fallbackBox.innerHTML = `<span class="text-6xl">${fallbackEmoji}</span><span class="font-fredoka font-bold text-slate-700 text-lg">${filename}</span>`;
+                container.innerHTML = '';
+                container.appendChild(fallbackBox);
+            };
+
+            container.appendChild(img);
+
+            reactionTimer = setTimeout(() => {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+            }, 1450);
+        }
+
+        /**
+         * Muestra el submenú de dificultad para los números y activa la voz.
+         */
+        function openNumberDifficultyMenu() {
+            loadSpanishVoice();
+            document.getElementById('main-mode-buttons').classList.add('hidden');
+            document.getElementById('difficulty-submenu').classList.remove('hidden');
+            speakText('Elige un nivel de números', { rate: 0.95, pitch: 1.1 });
+        }
+
+        /**
+         * Vuelve desde el submenú de dificultad al menú principal de 2 botones.
+         */
+        function closeNumberDifficultyMenu() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('difficulty-submenu').classList.add('hidden');
+            document.getElementById('main-mode-buttons').classList.remove('hidden');
+        }
+
+        /**
+         * Inicia un nivel específico de números (Fácil 0-20, Medio 21-50, Difícil 51-100).
+         */
+        function startNumberLevel(min, max, label) {
+            gameState.numberRange = { min, max, label };
+            startGame('NUMBERS');
+        }
+
+        /**
+         * Inicia el modo seleccionado al tocar uno de los botones del menú.
+         */
+        function startGame(mode) {
+            loadSpanishVoice();
+
+            gameState.mode = mode;
+            gameState.score = 0;
+            gameState.currentIndex = 0;
+            gameState.wrongAttempts = 0;
+            gameState.isTransitioning = false;
+
+            if (mode === 'LOWER') {
+                gameState.fullPool = [...SPANISH_ALPHABET_LOWER];
+            } else {
+                const { min, max } = gameState.numberRange;
+                gameState.fullPool = createNumberRange(min, max);
+            }
+
+            gameState.shuffledQueue = shuffleArray(gameState.fullPool);
+            document.getElementById('score-text').textContent = '0';
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('difficulty-submenu').classList.add('hidden');
+            document.getElementById('main-mode-buttons').classList.remove('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            loadNextQuestion();
+        }
+
+        /**
+         * Vuelve al menú principal y detiene cualquier audio o temporizador activo.
+         */
+        function returnToMenu() {
+            if (nextRoundTimer) {
+                clearTimeout(nextRoundTimer);
+                nextRoundTimer = null;
+            }
+            if (reactionTimer) {
+                clearTimeout(reactionTimer);
+                reactionTimer = null;
+            }
+            const reactionContainer = document.getElementById('reaction-container');
+            if (reactionContainer) {
+                reactionContainer.classList.add('hidden');
+                reactionContainer.innerHTML = '';
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            gameState.isTransitioning = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('difficulty-submenu').classList.add('hidden');
+            document.getElementById('main-mode-buttons').classList.remove('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        /**
+         * Carga la siguiente pregunta del ciclo aleatorio sin repetición.
+         */
+        function loadNextQuestion() {
+            gameState.isTransitioning = false;
+            gameState.wrongAttempts = 0;
+
+            if (gameState.currentIndex >= gameState.shuffledQueue.length) {
+                gameState.shuffledQueue = shuffleArray(gameState.fullPool);
+                gameState.currentIndex = 0;
+
+                const targetCard = document.getElementById('target-card');
+                spawnCelebrationStars(targetCard);
+            }
+
+            gameState.currentTarget = gameState.shuffledQueue[gameState.currentIndex];
+
+            const total = gameState.fullPool.length;
+            const currentNumberInCycle = gameState.currentIndex + 1;
+            document.getElementById('progress-text').textContent = `${currentNumberInCycle} / ${total}`;
+
+            renderTargetCard();
+            renderOptions();
+            askCurrentQuestionVoice();
+        }
+
+        /**
+         * Renderiza el contenido central según el modo de juego.
+         */
+        function renderTargetCard() {
+            const wrapper = document.getElementById('target-display-wrapper');
+            const questionLabel = document.getElementById('question-label');
+            const targetCard = document.getElementById('target-card');
+
+            targetCard.classList.remove('animate-float-in');
+            void targetCard.offsetWidth;
+            targetCard.classList.add('animate-float-in');
+
+            if (gameState.mode === 'LOWER') {
+                questionLabel.textContent = '¿Qué letra es?';
+                const letter = String(gameState.currentTarget);
+                const isShort = SHORT_LOWERCASE_LETTERS.has(letter);
+                const sizeClass = isShort
+                    ? 'text-[4.2rem] sm:text-[5.5rem]'
+                    : 'text-[5.5rem] sm:text-[7.2rem]';
+
+                wrapper.innerHTML = `
+                    <div class="handwriting-guide">
+                        <div class="guide-top"></div>
+                        <div class="guide-middle"></div>
+                        <div class="guide-baseline"></div>
+                        <span id="target-display" class="font-pencil text-slate-800 text-center select-none leading-none pb-[16%] ${sizeClass}">${letter}</span>
+                    </div>
+                `;
+            } else {
+                questionLabel.textContent = '¿Qué número es?';
+                const numberWord = numberToSpanishText(gameState.currentTarget);
+                let wordSizeClass = 'text-4xl sm:text-6xl';
+
+                if (numberWord.length <= 7) {
+                    wordSizeClass = 'text-5xl sm:text-7xl';
+                } else if (numberWord.length > 13) {
+                    wordSizeClass = 'text-3xl sm:text-5xl';
+                }
+
+                wrapper.innerHTML = `
+                    <span id="target-display" class="font-fredoka font-bold text-slate-800 text-center select-none leading-tight ${wordSizeClass}">${numberWord}</span>
+                `;
+            }
+        }
+
+        /**
+         * Genera 3 botones con alternativas: 1 correcta y 2 distractores aleatorios distintos.
+         */
+        function renderOptions() {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const distractorsPool = gameState.fullPool.filter(item => item !== gameState.currentTarget);
+            const shuffledDistractors = shuffleArray(distractorsPool);
+            const selectedDistractors = shuffledDistractors.slice(0, 2);
+
+            const choices = shuffleArray([gameState.currentTarget, ...selectedDistractors]);
+
+            const buttonColors = [
+                'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_7px_0_#7DD3FC]',
+                'bg-white hover:bg-violet-50 border-violet-300 text-slate-800 shadow-[0_7px_0_#C4B5FD]',
+                'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-[0_7px_0_#FCD34D]'
+            ];
+
+            choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                const isLowerMode = gameState.mode === 'LOWER';
+                btn.textContent = isLowerMode ? String(choice).toUpperCase() : choice;
+
+                const fontClass = isLowerMode ? 'font-uppercase-bold' : 'font-fredoka font-bold';
+                btn.className = `btn-3d ${buttonColors[idx]} ${fontClass} border-4 rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center cursor-pointer select-none`;
+
+                btn.onclick = () => handleOptionClick(choice, btn);
+                container.appendChild(btn);
             });
-          } else {
-            e.takeDamage(p.damage, p.owner);
-          }
-          p.life = 0;
-          break;
         }
-      }
-    });
-    state.projectiles = state.projectiles.filter(p => p.life > 0);
 
-    // Efectos y textos flotantes
-    state.effects.forEach(ef => ef.life -= dt);
-    state.effects = state.effects.filter(ef => ef.life > 0);
-    state.floatingTexts.forEach(ft => { ft.y -= 28 * dt; ft.life -= dt; });
-    state.floatingTexts = state.floatingTexts.filter(ft => ft.life > 0);
-  }
+        /**
+         * Reproduce por voz la pregunta correspondiente al modo actual.
+         */
+        function askCurrentQuestionVoice() {
+            if (gameState.mode === 'LOWER') {
+                speakText('¿Qué letra es?', { rate: 0.95, pitch: 1.1 });
+            } else {
+                speakText('¿Qué número es?', { rate: 0.95, pitch: 1.1 });
+            }
+        }
 
-  // Renderizado
-  ctx.clearRect(0, 0, width, height);
-  ctx.save();
-  ctx.translate(-state.camera.x, -state.camera.y);
+        /**
+         * Repite la pregunta actual al tocar el altavoz o la tarjeta central.
+         */
+        function repeatQuestion() {
+            if (gameState.isTransitioning) return;
+            askCurrentQuestionVoice();
+        }
 
-  drawMap();
-  state.entities.forEach(e => e.draw());
+        /**
+         * Maneja los intentos del niño:
+         * - Incorrecta: dice "No", bloquea el botón y muestra 'enserio.png' moviéndose.
+         * - Correcta a la primera: muestra 'guau.png' moviéndose, lee la letra/número y dice "¡Correcto!".
+         * - Correcta tras varios intentos: muestra 'tupuedes.png' moviéndose, lee la letra/número y dice "¡Correcto!".
+         */
+        function handleOptionClick(selectedValue, buttonElement) {
+            if (gameState.isTransitioning || buttonElement.disabled) return;
 
-  state.projectiles.forEach(p => {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-    ctx.fillStyle = p.color;
-    ctx.fill();
-  });
+            if (selectedValue === gameState.currentTarget) {
+                gameState.isTransitioning = true;
+                gameState.score += 1;
+                document.getElementById('score-text').textContent = gameState.score;
 
-  state.effects.forEach(ef => {
-    ctx.beginPath();
-    ctx.arc(ef.x, ef.y, ef.radius * (1 - ef.life / ef.maxLife * 0.3), 0, Math.PI * 2);
-    ctx.strokeStyle = ef.color;
-    ctx.globalAlpha = ef.life / ef.maxLife;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  });
+                const allButtons = document.querySelectorAll('#options-container button');
+                allButtons.forEach(b => b.disabled = true);
 
-  state.floatingTexts.forEach(ft => {
-    ctx.fillStyle = ft.color;
-    ctx.globalAlpha = Math.min(1, ft.life * 1.5);
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.globalAlpha = 1;
-  });
+                const fontClass = gameState.mode === 'LOWER' ? 'font-uppercase-bold' : 'font-fredoka font-bold';
+                buttonElement.className = `btn-3d bg-emerald-500 border-4 border-emerald-200 text-white ${fontClass} rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center shadow-[0_7px_0_#047857] animate-pop`;
 
-  ctx.restore();
-  drawMinimap();
-  updateHUD();
+                spawnCelebrationStars(buttonElement);
 
-  requestAnimationFrame(loop);
-}
+                // Mostrar imagen animada según si acertó a la primera o tras varios intentos
+                if (gameState.wrongAttempts === 0) {
+                    showAnimatedReactionImage('guau.png', '🤩');
+                } else {
+                    showAnimatedReactionImage('tupuedes.png', '💪');
+                }
 
-initGame();
-requestAnimationFrame(loop);
-</script>
+                let spokenTarget = '';
+                if (gameState.mode === 'LOWER') {
+                    const lowerKey = String(gameState.currentTarget).toLowerCase();
+                    spokenTarget = LETTER_PRONUNCIATION[lowerKey] || gameState.currentTarget;
+                } else {
+                    spokenTarget = numberToSpanishText(gameState.currentTarget);
+                }
+
+                const praisePhrase = `${spokenTarget}... ¡Correcto!`;
+
+                speakText(praisePhrase, {
+                    rate: 0.92,
+                    pitch: 1.15,
+                    onEnd: () => {
+                        nextRoundTimer = setTimeout(() => {
+                            gameState.currentIndex += 1;
+                            loadNextQuestion();
+                        }, 350);
+                    }
+                });
+            } else {
+                gameState.wrongAttempts += 1;
+                buttonElement.disabled = true;
+
+                const fontClass = gameState.mode === 'LOWER' ? 'font-uppercase-bold' : 'font-fredoka font-bold';
+                buttonElement.className = `bg-rose-500 border-4 border-rose-300 text-white ${fontClass} rounded-3xl py-5 sm:py-7 px-2 text-3xl sm:text-6xl flex items-center justify-center shadow-[0_4px_0_#BE123C] opacity-85 cursor-not-allowed animate-shake`;
+
+                showAnimatedReactionImage('enserio.png', '😮');
+                speakText('No', { rate: 0.95, pitch: 0.95 });
+            }
+        }
+
+        /**
+         * Genera estrellas y emojis festivos alrededor del botón correcto.
+         */
+        function spawnCelebrationStars(element) {
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const icons = ['⭐', '🌟', '✨', '🎉'];
+
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'confetti-piece';
+                particle.textContent = icons[i % icons.length];
+
+                const angle = (Math.PI * 2 * i) / 8;
+                const distance = 65 + Math.random() * 55;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 25;
+
+                particle.style.left = `${centerX - 16}px`;
+                particle.style.top = `${centerY - 16}px`;
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1050);
+            }
+        }
+    </script>
 </body>
 </html>
