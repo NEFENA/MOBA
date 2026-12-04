@@ -4,7 +4,44 @@
     <meta charset="UTF-8">
     <!-- Bloqueo de zoom táctil y adaptación de pantalla completa en móvil y tablet -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Juego Educativo de Letras, Números, Banderas, Inglés y Reloj</title>
+    <title>Juegos para Paul</title>
+
+    <!-- Ícono para escritorio en iOS y Android usando icono.jpg del repositorio -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Juegos para Paul">
+    <meta name="application-name" content="Juegos para Paul">
+    <link rel="icon" type="image/jpeg" href="icono.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="icono.jpg">
+    <link rel="apple-touch-icon" href="icono.jpg">
+    <link rel="apple-touch-icon" sizes="180x180" href="icono.jpg">
+    <script>
+        // Manifest dinámico para que Android tome icono.jpg al añadir al escritorio
+        (function () {
+            try {
+                const iconUrl = new URL('icono.jpg', window.location.href).href;
+                const manifest = {
+                    name: 'Juegos para Paul',
+                    short_name: 'Juegos Paul',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#E0F2FE',
+                    theme_color: '#4F46E5',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/jpeg' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/jpeg' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Tailwind CSS para diseño moderno y adaptable -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tipografías: Fredoka (títulos), Nunito (textos), Playwrite ES (caligrafía a lapicero) y Montserrat Black (mayúsculas imponentes) -->
@@ -60,7 +97,6 @@
             justify-content: center;
         }
 
-        /* Línea superior (ascendentes como b, d, f, h, k, l, t) */
         .guide-top {
             position: absolute;
             top: 22px;
@@ -70,7 +106,6 @@
             pointer-events: none;
         }
 
-        /* Línea media (altura x-height de minúsculas como a, c, e, o, s, v, w, z) */
         .guide-mid {
             position: absolute;
             top: 84px;
@@ -80,7 +115,6 @@
             pointer-events: none;
         }
 
-        /* Línea base sólida donde descansan las letras */
         .guide-base {
             position: absolute;
             top: 146px;
@@ -90,7 +124,6 @@
             pointer-events: none;
         }
 
-        /* Etiqueta discreta de referencia */
         .case-tag {
             position: absolute;
             bottom: 4px;
@@ -102,7 +135,6 @@
             text-transform: lowercase;
         }
 
-        /* Posicionamiento exacto de la letra sobre la línea base en Playwrite ES */
         .lower-on-sheet {
             position: relative;
             z-index: 2;
@@ -134,8 +166,8 @@
         /* Animación de celebración cuando la respuesta es correcta */
         @keyframes celebrate {
             0% { transform: scale(1); }
-            35% { transform: scale(1.12) rotate(2deg); }
-            70% { transform: scale(0.97) rotate(-1deg); }
+            35% { transform: scale(1.08) rotate(1.5deg); }
+            70% { transform: scale(0.98) rotate(-1deg); }
             100% { transform: scale(1) rotate(0deg); }
         }
         .animate-celebrate {
@@ -170,6 +202,17 @@
         }
         .animate-tile-bounce {
             animation: tileBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animación continua del sticker rotativo en la pantalla principal */
+        @keyframes homeStickerDance {
+            0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+            25% { transform: translateY(-7px) rotate(4deg) scale(1.06); }
+            50% { transform: translateY(0) rotate(-3deg) scale(0.98); }
+            75% { transform: translateY(-5px) rotate(5deg) scale(1.05); }
+        }
+        .home-sticker-anim {
+            animation: homeStickerDance 2.1s ease-in-out infinite;
         }
 
         /* Partículas flotantes de celebración */
@@ -245,45 +288,47 @@
             }
             #menu-screen {
                 justify-content: center !important;
-                gap: 0.35rem !important;
+                gap: 0.3rem !important;
             }
             .menu-header {
-                margin-bottom: 0.35rem !important;
+                margin-bottom: 0.3rem !important;
+                flex-direction: row !important;
+                gap: 0.75rem !important;
+            }
+            #home-sticker-img {
+                height: 3.1rem !important;
             }
             .menu-title {
-                font-size: 1.5rem !important;
+                font-size: 1.55rem !important;
                 line-height: 1.1 !important;
-                margin-bottom: 0.1rem !important;
+                margin-bottom: 0 !important;
             }
             .menu-subtitle {
-                font-size: 0.85rem !important;
+                font-size: 0.8rem !important;
             }
             .menu-grid {
-                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-                gap: 0.55rem !important;
-                max-width: 100% !important;
-            }
-            .menu-card-span {
-                grid-column: span 1 / span 1 !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 0.5rem !important;
+                max-width: 48rem !important;
             }
             .menu-card-btn {
-                padding: 0.55rem 0.4rem !important;
-                border-radius: 1.35rem !important;
+                padding: 0.45rem 0.45rem !important;
+                border-radius: 1.25rem !important;
             }
             .menu-card-badge {
-                width: 2.85rem !important;
-                height: 2.85rem !important;
-                margin-bottom: 0.25rem !important;
+                width: 2.4rem !important;
+                height: 2.4rem !important;
+                margin-bottom: 0.15rem !important;
             }
             .menu-card-badge span {
-                font-size: 1.25rem !important;
+                font-size: 1.15rem !important;
             }
             .menu-card-title {
-                font-size: 1.05rem !important;
+                font-size: 1rem !important;
             }
             .menu-card-desc {
-                font-size: 0.68rem !important;
-                margin-top: 0.1rem !important;
+                font-size: 0.66rem !important;
+                margin-top: 0.05rem !important;
                 line-height: 1.1 !important;
             }
             .difficulty-card-btn {
@@ -372,7 +417,6 @@
                 padding-bottom: 0.55rem !important;
                 font-size: 1.2rem !important;
             }
-            /* Inglés en landscape */
             #english-tiles-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
                 gap: 0.5rem !important;
@@ -388,7 +432,6 @@
                 padding-bottom: 0.5rem !important;
                 font-size: 1.15rem !important;
             }
-            /* Reloj en landscape */
             #clock-svg {
                 width: 155px !important;
                 height: 155px !important;
@@ -403,6 +446,27 @@
                 padding-bottom: 0.5rem !important;
                 font-size: 1.15rem !important;
             }
+            /* ¿Dónde hay más? en landscape */
+            #more-screen header {
+                padding: 0.3rem 0.75rem !important;
+                border-radius: 1.1rem !important;
+            }
+            #more-question-label {
+                font-size: 1.05rem !important;
+            }
+            .more-box-square {
+                height: 118px !important;
+                padding: 0.35rem !important;
+            }
+            .more-number-badge {
+                padding: 0.25rem 0.5rem !important;
+            }
+            .more-digit-text {
+                font-size: 1.5rem !important;
+            }
+            .more-word-text {
+                font-size: 0.85rem !important;
+            }
             .reaction-img {
                 max-height: 150px !important;
             }
@@ -416,69 +480,86 @@
 
     <!-- ==================== PANTALLA 1: MENÚ PRINCIPAL ==================== -->
     <main id="menu-screen" class="w-full max-w-5xl h-full flex flex-col items-center justify-center py-1 px-1">
-        <!-- Título Principal -->
-        <div class="menu-header text-center mb-3.5 sm:mb-6 animate-pop">
-            <h1 class="menu-title font-fredoka text-3xl sm:text-5xl font-bold text-indigo-700 tracking-wide drop-shadow-sm mb-1">
-                ¡Aprende Jugando!
-            </h1>
-            <p class="menu-subtitle text-sm sm:text-xl text-slate-600 font-bold">
-                Elige qué quieres practicar hoy
-            </p>
+        <!-- Título Principal con Stickers en movimiento -->
+        <div class="menu-header flex flex-col items-center text-center mb-3 sm:mb-5 animate-pop">
+            <div onclick="cycleHomeSticker()" title="Toca para cambiar" class="cursor-pointer mb-1">
+                <img id="home-sticker-img" src="guau.png" alt="Sticker de Paul"
+                    class="home-sticker-anim h-16 sm:h-24 w-auto object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.18)]"
+                    onerror="this.style.display='none'">
+            </div>
+            <div>
+                <h1 class="menu-title font-fredoka text-3xl sm:text-5xl font-bold text-indigo-700 tracking-wide drop-shadow-sm mb-0.5">
+                    Juegos para Paul
+                </h1>
+                <p class="menu-subtitle text-xs sm:text-lg text-slate-600 font-bold">
+                    Elige qué quieres jugar hoy
+                </p>
+            </div>
         </div>
 
-        <!-- Contenedor de 5 Juegos Principales -->
-        <div class="menu-grid grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 w-full max-w-4xl">
+        <!-- Contenedor de 6 Juegos Principales -->
+        <div class="menu-grid grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-5 w-full max-w-4xl">
             
             <!-- Juego 1: Letras minúsculas -> MAYÚSCULAS -->
             <button type="button" onclick="startGame('lowercase')"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#047857] border-4 border-emerald-300 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform gap-1">
-                    <span class="font-classic-lower text-2xl sm:text-3xl text-white">a</span>
-                    <span class="text-base sm:text-xl font-bold">→</span>
-                    <span class="font-imposing-upper text-2xl sm:text-3xl text-white">A</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#047857] border-4 border-emerald-300 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform gap-1">
+                    <span class="font-classic-lower text-xl sm:text-3xl text-white">a</span>
+                    <span class="text-sm sm:text-lg font-bold">→</span>
+                    <span class="font-imposing-upper text-xl sm:text-3xl text-white">A</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-lg sm:text-2xl font-bold tracking-wide">minúsculas</span>
-                <span class="menu-card-desc text-emerald-100 font-bold text-xs sm:text-sm mt-0.5">Busca su MAYÚSCULA</span>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide">minúsculas</span>
+                <span class="menu-card-desc text-emerald-100 font-bold text-[11px] sm:text-sm mt-0.5">Busca su MAYÚSCULA</span>
             </button>
 
             <!-- Juego 2: Números (abre selector de dificultad) -->
             <button type="button" onclick="openNumberLevels()"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#B45309] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                    <span class="font-fredoka text-2xl sm:text-3xl font-bold">123</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#B45309] border-4 border-amber-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                    <span class="font-fredoka text-xl sm:text-3xl font-bold">123</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-lg sm:text-2xl font-bold tracking-wide">NÚMEROS</span>
-                <span class="menu-card-desc text-amber-100 font-bold text-xs sm:text-sm mt-0.5">Del 0 al 100</span>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide">NÚMEROS</span>
+                <span class="menu-card-desc text-amber-100 font-bold text-[11px] sm:text-sm mt-0.5">Del 0 al 100</span>
             </button>
 
             <!-- Juego 3: Banderas de Países (abre selector de continentes) -->
             <button type="button" onclick="openContinentMenu()"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#1D4ED8] border-4 border-sky-200 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                    <span class="text-3xl sm:text-4xl">🌍</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#1D4ED8] border-4 border-sky-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                    <span class="text-2xl sm:text-4xl">🌍</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-lg sm:text-2xl font-bold tracking-wide">BANDERAS</span>
-                <span class="menu-card-desc text-sky-100 font-bold text-xs sm:text-sm mt-0.5">Países del mundo</span>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide">BANDERAS</span>
+                <span class="menu-card-desc text-sky-100 font-bold text-[11px] sm:text-sm mt-0.5">Países del mundo</span>
             </button>
 
             <!-- Juego 4: Práctica en Inglés (Oído: Números y Letras por bloques) -->
             <button type="button" onclick="openEnglishMenu()"
-                class="menu-card-btn btn-3d group bg-gradient-to-b from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#BE123C] border-4 border-rose-200 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                    <span class="text-3xl sm:text-4xl">🇺🇸</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#BE123C] border-4 border-rose-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                    <span class="text-2xl sm:text-4xl">🇺🇸</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-lg sm:text-2xl font-bold tracking-wide">INGLÉS</span>
-                <span class="menu-card-desc text-rose-100 font-bold text-xs sm:text-sm mt-0.5">Escucha y practica</span>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide">INGLÉS</span>
+                <span class="menu-card-desc text-rose-100 font-bold text-[11px] sm:text-sm mt-0.5">Escucha y practica</span>
             </button>
 
             <!-- Juego 5: El Reloj -->
             <button type="button" onclick="openClockGame()"
-                class="menu-card-span col-span-2 sm:col-span-1 menu-card-btn btn-3d group bg-gradient-to-b from-violet-400 to-purple-600 hover:from-violet-500 hover:to-purple-700 text-white rounded-3xl p-3.5 sm:p-5 shadow-[0_7px_0_#5B21B6] border-4 border-violet-200 flex flex-col items-center justify-center cursor-pointer">
-                <div class="menu-card-badge bg-white/25 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                    <span class="text-3xl sm:text-4xl">🕒</span>
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-violet-400 to-purple-600 hover:from-violet-500 hover:to-purple-700 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#5B21B6] border-4 border-violet-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                    <span class="text-2xl sm:text-4xl">🕒</span>
                 </div>
-                <span class="menu-card-title font-fredoka text-lg sm:text-2xl font-bold tracking-wide">EL RELOJ</span>
-                <span class="menu-card-desc text-violet-100 font-bold text-xs sm:text-sm mt-0.5">¿Qué hora es?</span>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide">EL RELOJ</span>
+                <span class="menu-card-desc text-violet-100 font-bold text-[11px] sm:text-sm mt-0.5">¿Qué hora es?</span>
+            </button>
+
+            <!-- Juego 6: ¿Dónde hay más? -->
+            <button type="button" onclick="startWhereMoreGame()"
+                class="menu-card-btn btn-3d group bg-gradient-to-b from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white rounded-3xl p-3 sm:p-5 shadow-[0_6px_0_#9A3412] border-4 border-orange-200 flex flex-col items-center justify-center cursor-pointer">
+                <div class="menu-card-badge bg-white/25 w-12 h-12 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+                    <span class="text-2xl sm:text-4xl">🍎</span>
+                </div>
+                <span class="menu-card-title font-fredoka text-base sm:text-2xl font-bold tracking-wide leading-tight">¿DÓNDE HAY MÁS?</span>
+                <span class="menu-card-desc text-orange-100 font-bold text-[11px] sm:text-sm mt-0.5">Compara cantidades</span>
             </button>
 
         </div>
@@ -589,7 +670,6 @@
         </div>
 
         <div class="grid grid-cols-2 gap-4 sm:gap-7 w-full max-w-2xl">
-            <!-- Opción 1: Números en inglés -->
             <button type="button" onclick="startEnglishPractice('numbers')"
                 class="btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#047857] border-4 border-emerald-200 flex flex-col items-center justify-center cursor-pointer">
                 <div class="bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -599,7 +679,6 @@
                 <span class="text-emerald-100 font-bold text-xs sm:text-base mt-1">Bloques de 15</span>
             </button>
 
-            <!-- Opción 2: Letras en inglés -->
             <button type="button" onclick="startEnglishPractice('letters')"
                 class="btn-3d group bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#1D4ED8] border-4 border-sky-200 flex flex-col items-center justify-center cursor-pointer">
                 <div class="bg-white/25 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -767,22 +846,13 @@
                 
                 <!-- Reloj Analógico SVG -->
                 <svg id="clock-svg" viewBox="0 0 220 220" class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-sm select-none">
-                    <!-- Bisel exterior -->
                     <circle cx="110" cy="110" r="102" fill="#F8FAFC" stroke="#7C3AED" stroke-width="8" />
                     <circle cx="110" cy="110" r="93" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2" />
-                    
-                    <!-- Marcas de minutos y números generados por JS -->
                     <g id="clock-markers"></g>
-                    
-                    <!-- Manecilla de la HORA (corta, gruesa, azul índigo) -->
                     <line id="clock-hour-hand" class="clock-hand" x1="110" y1="110" x2="110" y2="56"
                         stroke="#1E3A8A" stroke-width="8" stroke-linecap="round" />
-                    
-                    <!-- Manecilla de los MINUTOS (larga, mediana, rojo coral) -->
                     <line id="clock-minute-hand" class="clock-hand" x1="110" y1="110" x2="110" y2="30"
                         stroke="#E11D48" stroke-width="5" stroke-linecap="round" />
-                    
-                    <!-- Centro del reloj -->
                     <circle cx="110" cy="110" r="7" fill="#7C3AED" />
                     <circle cx="110" cy="110" r="3" fill="#FFFFFF" />
                 </svg>
@@ -793,7 +863,7 @@
                         3:00
                     </div>
                     <p id="clock-spoken-label" class="text-slate-500 font-extrabold text-sm sm:text-base mt-0.5">
-                        Toca el reloj para escuchar
+                        Toca el reloj para saber la hora
                     </p>
                 </div>
             </div>
@@ -810,13 +880,64 @@
 
     </section>
 
+    <!-- ==================== PANTALLA 5: ¿DÓNDE HAY MÁS? ==================== -->
+    <section id="more-screen" class="hidden w-full max-w-3xl h-full flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        
+        <!-- Barra Superior -->
+        <header class="w-full flex items-center justify-between gap-2 bg-white/95 backdrop-blur-md px-3.5 py-2.5 sm:px-4 rounded-3xl shadow-md border-2 border-slate-200/90 shrink-0">
+            <button type="button" onclick="returnToMenu()"
+                class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3 py-2 sm:px-4 rounded-2xl shadow-[0_4px_0_#CBD5E1] border-2 border-slate-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🏠</span>
+                <span class="hidden sm:inline">Menú</span>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-orange-100 text-orange-800 px-3 py-1.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 border-orange-200 flex items-center gap-1.5">
+                    <span>🔄</span>
+                    <span id="more-round-text">1</span>
+                </div>
+
+                <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 border-amber-300 flex items-center gap-1.5">
+                    <span>⭐</span>
+                    <span id="more-score-text">0</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="repeatMoreQuestion()"
+                class="btn-3d bg-violet-500 hover:bg-violet-600 text-white font-extrabold px-3 py-2 sm:px-4 rounded-2xl shadow-[0_4px_0_#5B21B6] border-2 border-violet-300 flex items-center gap-1.5 text-sm sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🔊</span>
+                <span class="hidden sm:inline">Escuchar</span>
+            </button>
+        </header>
+
+        <!-- Bloque Central: Pregunta + 2 Cuadrados con Objetos y Número/Texto abajo -->
+        <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-4 sm:gap-6 px-1 sm:px-4 my-auto">
+            
+            <!-- Título de la pregunta -->
+            <div id="more-question-pill" onclick="repeatMoreQuestion()"
+                class="bg-white/95 px-5 sm:px-7 py-2 rounded-full shadow-sm border-2 border-orange-300 shrink-0 cursor-pointer">
+                <p id="more-question-label" class="font-fredoka text-xl sm:text-3xl font-bold text-orange-700 text-center">
+                    ¿Dónde hay más manzanas?
+                </p>
+            </div>
+
+            <!-- 2 Opciones: Cada una tiene su cuadrado con frutas/objetos arriba y su número + texto abajo -->
+            <div id="more-options-container" class="grid grid-cols-2 gap-3.5 sm:gap-6 w-full max-w-2xl">
+                <!-- Generado dinámicamente -->
+            </div>
+
+        </div>
+
+        <div class="h-1 sm:h-2 shrink-0"></div>
+    </section>
+
     <!-- ==================== MODAL DE VUELTA COMPLETADA ==================== -->
     <div id="round-banner" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-amber-300 animate-pop">
             <div class="text-5xl sm:text-6xl mb-3">🏆🎉</div>
-            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-indigo-700 mb-2">¡Completaste toda la vuelta!</h2>
-            <p class="text-slate-600 font-bold text-base sm:text-lg mb-5">¡Qué gran trabajo! Empecemos una nueva ronda mezclada.</p>
-            <button type="button" onclick="closeRoundBanner()"
+            <h2 id="round-banner-title" class="font-fredoka text-2xl sm:text-3xl font-bold text-indigo-700 mb-2">¡Completaste toda la vuelta!</h2>
+            <p id="round-banner-desc" class="text-slate-600 font-bold text-base sm:text-lg mb-5">¡Qué gran trabajo! Empecemos una nueva ronda mezclada.</p>
+            <button id="round-banner-btn" type="button" onclick="handleRoundBannerAction()"
                 class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka text-xl sm:text-2xl font-bold py-3 rounded-2xl shadow-[0_6px_0_#047857] border-2 border-emerald-300 cursor-pointer">
                 ¡Seguir Jugando! 🚀
             </button>
@@ -851,6 +972,24 @@
             }
             lastTouchEnd = now;
         }, { passive: false });
+
+        /* ==================== ROTACIÓN ANIMADA DE STICKERS EN INICIO ==================== */
+        const HOME_STICKERS = ['guau.png', 'tupuedes.png', 'enserio.png'];
+        let homeStickerIdx = 0;
+
+        function cycleHomeSticker() {
+            const img = document.getElementById('home-sticker-img');
+            if (!img) return;
+            homeStickerIdx = (homeStickerIdx + 1) % HOME_STICKERS.length;
+            img.src = HOME_STICKERS[homeStickerIdx];
+        }
+
+        setInterval(() => {
+            const menuScreen = document.getElementById('menu-screen');
+            if (menuScreen && !menuScreen.classList.contains('hidden')) {
+                cycleHomeSticker();
+            }
+        }, 2200);
 
         /* ==================== DATOS DEL JUEGO ==================== */
 
@@ -920,6 +1059,30 @@
             { label: 'X', speak: 'ex' },
             { label: 'Y', speak: 'why' },
             { label: 'Z', speak: 'zee' }
+        ];
+
+        // Objetos y frutas para el juego "¿Dónde hay más?"
+        const COUNTABLE_OBJECTS = [
+            { plural: 'manzanas', emoji: '🍎' },
+            { plural: 'plátanos', emoji: '🍌' },
+            { plural: 'fresas', emoji: '🍓' },
+            { plural: 'naranjas', emoji: '🍊' },
+            { plural: 'uvas', emoji: '🍇' },
+            { plural: 'sandías', emoji: '🍉' },
+            { plural: 'piñas', emoji: '🍍' },
+            { plural: 'estrellas', emoji: '⭐' },
+            { plural: 'carros', emoji: '🚗' },
+            { plural: 'pelotas', emoji: '⚽' },
+            { plural: 'cohetes', emoji: '🚀' },
+            { plural: 'dinosaurios', emoji: '🦖' },
+            { plural: 'perritos', emoji: '🐶' },
+            { plural: 'gatitos', emoji: '🐱' },
+            { plural: 'mariposas', emoji: '🦋' },
+            { plural: 'flores', emoji: '🌸' },
+            { plural: 'helados', emoji: '🍦' },
+            { plural: 'galletas', emoji: '🍪' },
+            { plural: 'globos', emoji: '🎈' },
+            { plural: 'peces', emoji: '🐠' }
         ];
 
         // Banderas del mundo divididas por continentes
@@ -1083,7 +1246,7 @@
         }
 
         /* ==================== ESTADO GLOBAL DEL JUEGO ==================== */
-        let gameMode = null;              // 'lowercase' | 'numbers' | 'flags'
+        let gameMode = null;              // 'lowercase' | 'numbers' | 'flags' | 'more'
         let numberDifficulty = 'easy';     // 'easy' (0-20) | 'medium' (21-50) | 'hard' (51-100)
         let selectedContinent = 'america'; // 'america' | 'europa' | 'asia' | 'africa' | 'oceania'
         let deck = [];                    // Mazo barajado del ciclo actual
@@ -1105,6 +1268,15 @@
         // Estado de El Reloj
         let clockHour = 3;
         let clockMinute = 0;
+
+        // Estado de ¿Dónde hay más?
+        let moreRound = 1;
+        let moreScore = 0;
+        let moreCurrentItem = COUNTABLE_OBJECTS[0];
+        let moreCounts = [5, 7];
+        let moreTransitioning = false;
+        let moreHasMadeMistake = false;
+        let lastMoreEmoji = null;
 
         // Colores amigables para los 3 botones de alternativas
         const OPTION_STYLES = [
@@ -1187,7 +1359,6 @@
             const voices = window.speechSynthesis.getVoices();
             if (!voices || voices.length === 0) return;
 
-            // Voz en español (exclusiva para los juegos en español)
             spanishVoice =
                 voices.find(v => v.lang === 'es-PE') ||
                 voices.find(v => v.lang === 'es-419') ||
@@ -1196,7 +1367,6 @@
                 voices.find(v => v.lang.toLowerCase().startsWith('es')) ||
                 null;
 
-            // Voz en inglés nativa (exclusiva para el juego de Práctica en Inglés)
             englishVoice =
                 voices.find(v => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural'))) ||
                 voices.find(v => v.lang === 'en-US') ||
@@ -1210,7 +1380,6 @@
             window.speechSynthesis.onvoiceschanged = loadVoices;
         }
 
-        // Voz en ESPAÑOL (no se ve afectada por inglés)
         function speakText(text, onEndCallback = null) {
             if (!('speechSynthesis' in window)) {
                 if (onEndCallback) setTimeout(onEndCallback, 500);
@@ -1247,7 +1416,6 @@
             }
         }
 
-        // Voz en INGLÉS con acento nativo en inglés (exclusiva para Práctica en Inglés)
         function speakEnglishText(text) {
             if (!('speechSynthesis' in window)) return;
             try {
@@ -1261,9 +1429,7 @@
                 utterance.pitch = 1.05;
                 utterance.volume = 1.0;
                 window.speechSynthesis.speak(utterance);
-            } catch (err) {
-                // Silencioso si no hay soporte
-            }
+            } catch (err) {}
         }
 
         /* ==================== LÓGICA DE BARAJADO Y CICLOS ==================== */
@@ -1327,6 +1493,7 @@
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('english-screen').classList.add('hidden');
             document.getElementById('clock-screen').classList.add('hidden');
+            document.getElementById('more-screen').classList.add('hidden');
             document.getElementById('round-banner').classList.add('hidden');
         }
 
@@ -1343,6 +1510,9 @@
         }
 
         function openContinentMenu() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
             loadVoices();
             speakText('Elige un continente');
             hideAllScreens();
@@ -1371,7 +1541,6 @@
             hideAllScreens();
             document.getElementById('game-screen').classList.remove('hidden');
 
-            // Configurar interfaz según modo (Banderas sin alternativas vs Minúsculas/Números con 3 alternativas)
             const optionsWrapper = document.getElementById('options-wrapper');
             const flagNextWrapper = document.getElementById('flag-next-wrapper');
             const scoreBadge = document.getElementById('score-badge');
@@ -1410,10 +1579,32 @@
             document.getElementById('menu-screen').classList.remove('hidden');
         }
 
-        function closeRoundBanner() {
+        function showRoundCompletionBanner() {
+            const titleEl = document.getElementById('round-banner-title');
+            const descEl = document.getElementById('round-banner-desc');
+            const btnEl = document.getElementById('round-banner-btn');
+
+            if (gameMode === 'flags') {
+                titleEl.textContent = '¡Terminaste este continente!';
+                descEl.textContent = 'Ya viste todas las banderas. Elige otro continente para seguir explorando.';
+                btnEl.innerHTML = '<span>Elegir Continente</span><span>🌍</span>';
+            } else {
+                titleEl.textContent = '¡Completaste toda la vuelta!';
+                descEl.textContent = '¡Qué gran trabajo! Empecemos una nueva ronda mezclada.';
+                btnEl.innerHTML = '<span>¡Seguir Jugando! 🚀</span>';
+            }
+
+            document.getElementById('round-banner').classList.remove('hidden');
+        }
+
+        function handleRoundBannerAction() {
             document.getElementById('round-banner').classList.add('hidden');
-            buildNewDeck();
-            renderQuestion(true);
+            if (gameMode === 'flags') {
+                openContinentMenu();
+            } else {
+                buildNewDeck();
+                renderQuestion(true);
+            }
         }
 
         function getQuestionPhrase() {
@@ -1432,10 +1623,6 @@
             card.classList.add('animate-pop');
         }
 
-        // Al tocar la tarjeta central:
-        // - En Números: lee el número en español
-        // - En Banderas: repite el nombre del país
-        // - En Minúsculas: repite "¿Qué letra es?"
         function handleTargetCardClick() {
             if (isTransitioning) return;
 
@@ -1462,7 +1649,7 @@
             currentIndex += 1;
 
             if (currentIndex >= deck.length) {
-                document.getElementById('round-banner').classList.remove('hidden');
+                showRoundCompletionBanner();
                 speakText('¡Felicidades! Viste todas las banderas de este continente.');
             } else {
                 renderQuestion(true, true);
@@ -1494,7 +1681,6 @@
             if (gameMode === 'lowercase') {
                 questionLabel.textContent = '¿Qué letra es?';
 
-                // Pauta caligráfica escolar de 3 líneas con tipografía Playwrite ES
                 targetWrapper.innerHTML = `
                     <div class="handwriting-sheet">
                         <div class="guide-top"></div>
@@ -1521,7 +1707,6 @@
                     </span>
                 `;
             } else if (gameMode === 'flags') {
-                // Bandera grande + nombre del país en español (sin alternativas)
                 const countryName = currentTarget.name;
                 let nameSizeClass = 'text-2xl sm:text-4xl';
                 if (countryName.length > 16) {
@@ -1592,7 +1777,6 @@
             if (isTransitioning || buttonElement.disabled) return;
 
             if (selectedValue === currentTarget) {
-                // ===== RESPUESTA CORRECTA =====
                 isTransitioning = true;
                 score += 1;
                 document.getElementById('score-text').textContent = score;
@@ -1623,7 +1807,6 @@
                 });
 
             } else {
-                // ===== RESPUESTA INCORRECTA =====
                 hasMadeMistake = true;
                 buttonElement.disabled = true;
 
@@ -1642,7 +1825,7 @@
             currentIndex += 1;
 
             if (currentIndex >= deck.length) {
-                document.getElementById('round-banner').classList.remove('hidden');
+                showRoundCompletionBanner();
                 speakText('¡Felicidades! Completaste toda la vuelta.');
             } else {
                 renderQuestion(true);
@@ -1676,7 +1859,6 @@
         function buildEnglishBlocks() {
             englishBlocks = [];
             if (englishModeType === 'numbers') {
-                // Bloques de 15 números (1-15, 16-30, 31-45, 46-60, 61-75, 76-90, 91-100)
                 for (let start = 1; start <= 100; start += 15) {
                     const end = Math.min(start + 14, 100);
                     const block = [];
@@ -1690,7 +1872,6 @@
                     englishBlocks.push(block);
                 }
             } else {
-                // Abecedario inglés en 2 bloques simétricos de 13 letras (A-M y N-Z)
                 const half = Math.ceil(ENGLISH_ALPHABET.length / 2);
                 englishBlocks.push(
                     ENGLISH_ALPHABET.slice(0, half).map(item => ({
@@ -1733,7 +1914,6 @@
             const grid = document.getElementById('english-tiles-grid');
             grid.innerHTML = '';
 
-            // Ajuste simétrico de columnas: 3x5 en móvil (5 en horizontal) para números, 4/5 columnas para letras
             if (englishModeType === 'letters') {
                 grid.className = 'grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-4 w-full max-w-2xl';
             } else {
@@ -1744,15 +1924,12 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = item.label;
-                // Inicialmente VERDE
                 btn.className =
                     'english-tile-btn btn-3d bg-emerald-500 hover:bg-emerald-600 text-white border-4 border-emerald-300 shadow-[0_6px_0_#047857] rounded-2xl h-16 sm:h-20 font-fredoka text-2xl sm:text-4xl font-bold flex items-center justify-center cursor-pointer';
 
                 btn.addEventListener('click', () => {
-                    // Leer en inglés con acento inglés nativo (sin tocar español)
                     speakEnglishText(item.speak);
 
-                    // Marcar como tocado y cambiar a ROJO (puede tocarse todas las veces que quiera)
                     englishTouchedSet.add(item.id);
                     btn.className =
                         'english-tile-btn btn-3d bg-rose-500 hover:bg-rose-600 text-white border-4 border-rose-300 shadow-[0_6px_0_#BE123C] rounded-2xl h-16 sm:h-20 font-fredoka text-2xl sm:text-4xl font-bold flex items-center justify-center cursor-pointer animate-tile-bounce';
@@ -1839,7 +2016,6 @@
                 markersGroup.appendChild(line);
             }
 
-            // Números del 1 al 12
             for (let h = 1; h <= 12; h++) {
                 const angle = (h * 30 - 90) * (Math.PI / 180);
                 const rNum = 65;
@@ -1902,7 +2078,6 @@
         }
 
         function generateNewRandomClock(shouldSpeak = true) {
-            // Elegir una hora aleatoria diferente a la actual (en saltos de 5 minutos para lectura clara)
             const minuteOptions = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
             let newHour = clockHour;
             let newMinute = clockMinute;
@@ -1915,7 +2090,6 @@
             clockHour = newHour;
             clockMinute = newMinute;
 
-            // Rotar manecillas
             const minuteDeg = clockMinute * 6;
             const hourDeg = ((clockHour % 12) * 30) + (clockMinute * 0.5);
 
@@ -1943,6 +2117,175 @@
             card.classList.add('animate-pop');
 
             speakText(phrase);
+        }
+
+        /* ==================== JUEGO 6: ¿DÓNDE HAY MÁS? (INFINITO HASTA 20) ==================== */
+
+        function startWhereMoreGame() {
+            gameMode = 'more';
+            moreRound = 1;
+            moreScore = 0;
+            moreTransitioning = false;
+            moreHasMadeMistake = false;
+            lastMoreEmoji = null;
+
+            document.getElementById('more-round-text').textContent = '1';
+            document.getElementById('more-score-text').textContent = '0';
+
+            loadVoices();
+            hideAllScreens();
+            document.getElementById('more-screen').classList.remove('hidden');
+            renderMoreRound(true);
+        }
+
+        function repeatMoreQuestion() {
+            if (moreTransitioning) return;
+            const phrase = `¿Dónde hay más ${moreCurrentItem.plural}?`;
+            speakText(phrase);
+
+            const pill = document.getElementById('more-question-pill');
+            if (pill) {
+                pill.classList.remove('animate-pop');
+                void pill.offsetWidth;
+                pill.classList.add('animate-pop');
+            }
+        }
+
+        function renderMoreRound(shouldSpeak = true) {
+            moreTransitioning = false;
+            moreHasMadeMistake = false;
+
+            document.getElementById('more-round-text').textContent = String(moreRound);
+
+            // Elegir un objeto o fruta distinto al anterior
+            const availableItems = COUNTABLE_OBJECTS.filter(obj => obj.emoji !== lastMoreEmoji);
+            moreCurrentItem = availableItems[Math.floor(Math.random() * availableItems.length)];
+            lastMoreEmoji = moreCurrentItem.emoji;
+
+            // Generar 2 cantidades distintas entre 1 y 20
+            const countA = Math.floor(Math.random() * 20) + 1;
+            let countB = countA;
+            while (countB === countA) {
+                countB = Math.floor(Math.random() * 20) + 1;
+            }
+            moreCounts = [countA, countB];
+
+            const questionText = `¿Dónde hay más ${moreCurrentItem.plural}?`;
+            document.getElementById('more-question-label').textContent = questionText;
+
+            const container = document.getElementById('more-options-container');
+            container.innerHTML = '';
+
+            const boxThemes = [
+                {
+                    border: 'border-sky-400',
+                    shadow: 'shadow-[0_7px_0_#0284C7]',
+                    badgeBg: 'bg-sky-100 border-sky-300 text-sky-900'
+                },
+                {
+                    border: 'border-amber-400',
+                    shadow: 'shadow-[0_7px_0_#D97706]',
+                    badgeBg: 'bg-amber-100 border-amber-300 text-amber-900'
+                }
+            ];
+
+            moreCounts.forEach((count, idx) => {
+                const theme = boxThemes[idx];
+                const optionBtn = document.createElement('button');
+                optionBtn.type = 'button';
+
+                // Ajustar tamaño y columnas de los emojis dentro del cuadrado según la cantidad (hasta 20)
+                let emojiSizeClass = 'text-3xl sm:text-4xl';
+                let gridColsClass = 'grid-cols-3';
+                if (count <= 4) {
+                    emojiSizeClass = 'text-4xl sm:text-5xl';
+                    gridColsClass = 'grid-cols-2';
+                } else if (count <= 9) {
+                    emojiSizeClass = 'text-3xl sm:text-4xl';
+                    gridColsClass = 'grid-cols-3';
+                } else if (count <= 15) {
+                    emojiSizeClass = 'text-2xl sm:text-3xl';
+                    gridColsClass = 'grid-cols-4';
+                } else {
+                    emojiSizeClass = 'text-xl sm:text-2xl';
+                    gridColsClass = 'grid-cols-5';
+                }
+
+                const itemsHtml = Array.from({ length: count })
+                    .map(() => `<span class="${emojiSizeClass} leading-none select-none flex items-center justify-center">${moreCurrentItem.emoji}</span>`)
+                    .join('');
+
+                const countWord = numberToSpanishText(count);
+
+                optionBtn.className =
+                    `more-option-btn btn-3d bg-white hover:bg-slate-50 ${theme.border} ${theme.shadow} border-4 rounded-[2rem] p-2.5 sm:p-4 flex flex-col items-center justify-between gap-2.5 sm:gap-3 cursor-pointer animate-pop`;
+
+                // Tocar tanto el cuadrado con frutas/objetos como el número de abajo selecciona esta opción
+                optionBtn.innerHTML = `
+                    <div class="more-box-square w-full h-44 sm:h-52 bg-slate-50/90 rounded-2xl border-2 border-slate-200/80 p-2 grid ${gridColsClass} place-items-center content-center gap-1 overflow-hidden">
+                        ${itemsHtml}
+                    </div>
+                    <div class="more-number-badge w-full ${theme.badgeBg} border-2 rounded-2xl py-1.5 sm:py-2 px-2 flex flex-col items-center justify-center">
+                        <span class="more-digit-text font-fredoka text-3xl sm:text-4xl font-bold leading-none">${count}</span>
+                        <span class="more-word-text font-extrabold text-sm sm:text-lg capitalize leading-tight mt-0.5">${countWord}</span>
+                    </div>
+                `;
+
+                optionBtn.addEventListener('click', () => handleMoreOptionClick(optionBtn, count));
+                container.appendChild(optionBtn);
+            });
+
+            if (shouldSpeak) {
+                speakText(questionText);
+            }
+        }
+
+        function handleMoreOptionClick(buttonElement, selectedCount) {
+            if (moreTransitioning || buttonElement.disabled) return;
+
+            const maxCount = Math.max(...moreCounts);
+
+            if (selectedCount === maxCount) {
+                // ===== RESPUESTA CORRECTA =====
+                moreTransitioning = true;
+                moreScore += 1;
+                document.getElementById('more-score-text').textContent = String(moreScore);
+
+                // Stickers de reacción (guau.png a la primera, tupuedes.png tras error)
+                if (!moreHasMadeMistake) {
+                    showReactionImage('guau');
+                } else {
+                    showReactionImage('tupuedes');
+                }
+
+                const allBtns = document.querySelectorAll('#more-options-container button');
+                allBtns.forEach(b => (b.disabled = true));
+
+                buttonElement.className =
+                    'more-option-btn bg-emerald-400 border-4 border-emerald-200 shadow-[0_7px_0_#047857] text-white rounded-[2rem] p-2.5 sm:p-4 flex flex-col items-center justify-between gap-2.5 sm:gap-3 animate-celebrate';
+
+                spawnCelebrationStars(buttonElement);
+
+                const countWord = numberToSpanishText(selectedCount);
+                speakText(`${countWord} ${moreCurrentItem.plural}. ¡Correcto!`, () => {
+                    moreRound += 1;
+                    renderMoreRound(true);
+                });
+            } else {
+                // ===== RESPUESTA INCORRECTA =====
+                moreHasMadeMistake = true;
+                buttonElement.disabled = true;
+
+                // Sticker de error (enserio.png)
+                showReactionImage('enserio');
+
+                buttonElement.classList.remove('animate-shake');
+                void buttonElement.offsetWidth;
+                buttonElement.className =
+                    'more-option-btn bg-rose-100 border-4 border-rose-300 shadow-none opacity-65 rounded-[2rem] p-2.5 sm:p-4 flex flex-col items-center justify-between gap-2.5 sm:gap-3 animate-shake cursor-not-allowed';
+
+                speakText('No');
+            }
         }
     </script>
 </body>
