@@ -677,7 +677,7 @@
             <button type="button" onclick="startEnglishPractice('numbers')"
                 class="english-menu-card btn-3d group bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-[2.25rem] p-6 sm:p-8 shadow-[0_8px_0_#047857] border-4 border-emerald-200 flex flex-row sm:flex-col items-center justify-center gap-5 sm:gap-3 cursor-pointer">
                 <div class="bg-white/25 w-24 h-24 sm:w-32 sm:h-32 rounded-3xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <span class="font-fredoka text-3xl sm:text-5xl font-bold">1-1000</span>
+                    <span class="font-fredoka text-3xl sm:text-5xl font-bold">1-2000</span>
                 </div>
                 <div class="text-left sm:text-center">
                     <span class="block font-fredoka text-3xl sm:text-4xl font-bold tracking-wide">Números</span>
@@ -814,11 +814,11 @@
             </div>
         </div>
 
-        <!-- Botón Siguiente Bloque (se habilita cuando todos están en rojo) -->
+        <!-- Botón Siguiente Bloque (siempre activo) -->
         <div class="w-full max-w-md mx-auto shrink-0 px-2">
-            <button id="english-next-btn" type="button" onclick="nextEnglishBlock()" disabled
-                class="btn-3d w-full bg-slate-300 text-slate-500 border-4 border-slate-200 shadow-[0_5px_0_#94A3B8] font-fredoka text-xl sm:text-2xl font-bold py-3 sm:py-3.5 rounded-3xl flex items-center justify-center gap-2 cursor-not-allowed transition-all">
-                <span>Toca todos para avanzar</span>
+            <button id="english-next-btn" type="button" onclick="nextEnglishBlock()"
+                class="btn-3d w-full bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white border-4 border-amber-200 shadow-[0_6px_0_#B45309] font-fredoka text-xl sm:text-2xl font-bold py-3 sm:py-3.5 rounded-3xl flex items-center justify-center gap-2 cursor-pointer transition-all">
+                <span>Siguiente Bloque</span><span>➡️</span>
             </button>
         </div>
 
@@ -1193,6 +1193,15 @@
                 { name: 'Micronesia', code: 'fm', emoji: '🇫🇲' },
                 { name: 'Palaos', code: 'pw', emoji: '🇵🇼' }
             ]
+        };
+
+        // Nombres de continentes para leerlos en voz alta
+        const CONTINENT_NAMES = {
+            america: 'América',
+            europa: 'Europa',
+            asia: 'Asia',
+            africa: 'África',
+            oceania: 'Oceanía'
         };
 
         /**
@@ -1593,9 +1602,17 @@
             document.getElementById('continent-screen').classList.remove('hidden');
         }
 
+        // Al elegir un continente: primero dice su nombre y luego lee el primer país
         function startContinentGame(continent) {
             selectedContinent = continent;
-            startGame('flags');
+            startGame('flags', false);
+
+            speakText(CONTINENT_NAMES[continent], () => {
+                const gameVisible = !document.getElementById('game-screen').classList.contains('hidden');
+                if (gameVisible && gameMode === 'flags' && currentTarget) {
+                    speakText(currentTarget.name);
+                }
+            });
         }
 
         function openEnglishMenu() {
@@ -1604,7 +1621,7 @@
             document.getElementById('english-menu-screen').classList.remove('hidden');
         }
 
-        function startGame(mode) {
+        function startGame(mode, speakFirst = true) {
             gameMode = mode;
             score = 0;
             isTransitioning = false;
@@ -1637,7 +1654,7 @@
             }
 
             buildNewDeck();
-            renderQuestion(true);
+            renderQuestion(speakFirst);
         }
 
         function returnToMenu() {
@@ -1933,8 +1950,8 @@
         function buildEnglishBlocks() {
             englishBlocks = [];
             if (englishModeType === 'numbers') {
-                for (let start = 1; start <= 1000; start += 15) {
-                    const end = Math.min(start + 14, 1000);
+                for (let start = 1; start <= 2000; start += 15) {
+                    const end = Math.min(start + 14, 2000);
                     const block = [];
                     for (let n = start; n <= end; n++) {
                         block.push({
@@ -2020,6 +2037,7 @@
             updateEnglishProgress();
         }
 
+        // El botón "Siguiente" siempre está activo: no hace falta tocar todas las fichas
         function updateEnglishProgress() {
             const currentBlock = englishBlocks[englishBlockIndex];
             const touched = englishTouchedSet.size;
@@ -2028,26 +2046,17 @@
             document.getElementById('english-touched-count').textContent = `${touched} / ${total}`;
 
             const nextBtn = document.getElementById('english-next-btn');
-            if (touched >= total) {
-                nextBtn.disabled = false;
-                const isLastBlock = englishBlockIndex >= englishBlocks.length - 1;
-                nextBtn.className =
-                    'btn-3d w-full bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white border-4 border-amber-200 shadow-[0_6px_0_#B45309] font-fredoka text-xl sm:text-2xl font-bold py-3 sm:py-3.5 rounded-3xl flex items-center justify-center gap-2 cursor-pointer animate-pop';
-                nextBtn.innerHTML = isLastBlock
-                    ? '<span>¡Completado! Empezar de nuevo</span><span>🔄</span>'
-                    : '<span>Siguiente Bloque</span><span>➡️</span>';
-            } else {
-                nextBtn.disabled = true;
-                nextBtn.className =
-                    'btn-3d w-full bg-slate-300 text-slate-500 border-4 border-slate-200 shadow-[0_5px_0_#94A3B8] font-fredoka text-xl sm:text-2xl font-bold py-3 sm:py-3.5 rounded-3xl flex items-center justify-center gap-2 cursor-not-allowed';
-                nextBtn.innerHTML = `<span>Toca todos (${touched}/${total})</span>`;
-            }
+            const isLastBlock = englishBlockIndex >= englishBlocks.length - 1;
+
+            nextBtn.disabled = false;
+            nextBtn.className =
+                'btn-3d w-full bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white border-4 border-amber-200 shadow-[0_6px_0_#B45309] font-fredoka text-xl sm:text-2xl font-bold py-3 sm:py-3.5 rounded-3xl flex items-center justify-center gap-2 cursor-pointer';
+            nextBtn.innerHTML = isLastBlock
+                ? '<span>¡Completado! Empezar de nuevo</span><span>🔄</span>'
+                : '<span>Siguiente Bloque</span><span>➡️</span>';
         }
 
         function nextEnglishBlock() {
-            const currentBlock = englishBlocks[englishBlockIndex];
-            if (englishTouchedSet.size < currentBlock.length) return;
-
             if (englishBlockIndex >= englishBlocks.length - 1) {
                 englishBlockIndex = 0;
             } else {
